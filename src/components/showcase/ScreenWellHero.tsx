@@ -81,7 +81,7 @@ const ScreenWellHero = ({
   title = "Capturing moments with clarity and emotion",
   label = "( ©2026 Jack Davis )",
   primaryButton = { text: "Book a Session", href: "#contact-arch-window" },
-  secondaryButton = { text: "View Print Shop", href: "#contact-arch-window" },
+  secondaryButton = { text: "View Print Shop", href: "#gallery" },
   length = 2.5,
   ariaLabel,
   className,
