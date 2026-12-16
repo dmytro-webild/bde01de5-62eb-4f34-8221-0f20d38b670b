@@ -37,8 +37,8 @@ const DEFAULT_ITEMS: Project[] = [
   {
     title: "Celestial Ridge",
     date: "_02.26",
-    imageSrc: "https://img.b2bpic.net/free-photo/starry-sky-town_23-2151642575.jpg",
-    imageAlt: "Starry sky over mountain town astrophotography",
+    imageSrc: "https://img.b2bpic.net/free-photo/starry-sky-town_23-2151642630.jpg",
+    imageAlt: "Starry sky over the town",
     category: "Astrophotography",
     location: "High Desert Observatory",
     details: "Deep night-sky exposure highlighting stellar constellations and crisp mountain contours.",
@@ -67,8 +67,8 @@ const DEFAULT_ITEMS: Project[] = [
   {
     title: "Nocturne Resonance",
     date: "_10.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/neon-energy-fields-ai-generated_268835-18492.jpg",
-    imageAlt: "Neon lighting night stage performance",
+    imageSrc: "https://img.b2bpic.net/free-photo/close-up-people-having-fun-bar_23-2149220928.jpg",
+    imageAlt: "Close up people having fun at bar",
     category: "Astrophotography",
     location: "Live Night Amphitheater",
     details: "Vibrant live performance atmospheric light waves and deep shadow contrast.",
