@@ -12,23 +12,27 @@ export default function Layout() {
           navItems={[
             {
               name: "Gallery",
-              href: "#gallery"
+              href: "/#gallery"
+            },
+            {
+              name: "About Me",
+              href: "/about"
             },
             {
               name: "Pricing",
-              href: "#contact-arch-window"
+              href: "/#contact-arch-window"
             },
             {
               name: "Reviews",
-              href: "#testimonial"
+              href: "/#testimonial"
             },
             {
               name: "FAQ",
-              href: "#faq"
+              href: "/#faq"
             },
             {
               name: "Contact",
-              href: "#contact-arch-window"
+              href: "/#contact-arch-window"
             }
           ]}
           contactLabel="jack@davisphoto.com"
@@ -79,19 +83,23 @@ export default function Layout() {
           links={[
             {
               text: "Gallery",
-              href: "#gallery"
+              href: "/#gallery"
+            },
+            {
+              text: "About Me",
+              href: "/about"
             },
             {
               text: "Packages",
-              href: "#contact-arch-window"
+              href: "/#contact-arch-window"
             },
             {
               text: "FAQ",
-              href: "#faq"
+              href: "/#faq"
             },
             {
               text: "Contact",
-              href: "#contact-arch-window"
+              href: "/#contact-arch-window"
             }
           ]}
           copyright="© 2026 Jack Davis Photography. All rights reserved."

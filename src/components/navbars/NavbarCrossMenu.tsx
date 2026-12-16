@@ -6,7 +6,7 @@ import useMenuDialog from "@/components/kit/useMenuDialog";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import Camera3DEmoji from "@/components/ui/Camera3DEmoji";
 
-type NavItem = { name: string; href: string };
+type NavItem = { name: string; href: string; avatar?: string };
 type Social = { label: string; href: string };
 
 type NavbarCrossMenuProps = {
@@ -167,18 +167,29 @@ const NavbarCrossMenu = ({
           >
             <nav aria-label="Main" className="mx-auto flex w-[var(--container)] flex-1 flex-col justify-center">
               <ul className="flex flex-col items-start">
-                {navItems.map((item, i) => (
-                  <li key={`${i}-${item.href}`}>
-                    <a href={item.href} onClick={close} className="block py-[0.1em]">
-                      <motion.p
-                        {...rise(0.3 + i * 0.06)}
-                        className="text-[length:calc(var(--text-display)*0.62)] leading-[0.95] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)] [overflow-wrap:anywhere]"
-                      >
-                        {item.name}
-                      </motion.p>
-                    </a>
-                  </li>
-                ))}
+                {navItems.map((item, i) => {
+                  const isAbout = item.name.toLowerCase().includes("about");
+                  const avatarSrc = item.avatar || (isAbout ? "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797436640359-vkeae38c.png" : undefined);
+                  return (
+                    <li key={`${i}-${item.href}`}>
+                      <a href={item.href} onClick={close} className="block py-[0.1em] group">
+                        <motion.div
+                          {...rise(0.3 + i * 0.06)}
+                          className="flex items-center gap-3 sm:gap-4 text-[length:calc(var(--text-display)*0.62)] leading-[0.95] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)] [overflow-wrap:anywhere]"
+                        >
+                          {avatarSrc && (
+                            <img
+                              src={avatarSrc}
+                              alt="Jack Davis face"
+                              className="size-8 sm:size-12 md:size-14 rounded-full object-cover border-2 border-background/40 shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-110"
+                            />
+                          )}
+                          <span>{item.name}</span>
+                        </motion.div>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
 

@@ -1,5 +1,6 @@
 import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import GalleryArchTrack from "@/components/sections/gallery/GalleryArchTrack";
+import AboutMeSection from "@/components/sections/about/AboutMeSection";
 import TestimonialStackPortraits from "@/components/sections/testimonial/TestimonialStackPortraits";
 import FaqBlurAccordion from "@/components/sections/faq/FaqBlurAccordion";
 import ContactArchWindow from "@/components/sections/contact/ContactArchWindow";
@@ -128,6 +129,10 @@ export default function HomePage() {
             }
           ]}
         />
+      </div>
+
+      <div id="about" data-webild-section="AboutMeSection" data-webild-section-id="AboutMeSection-1" data-section="about">
+        <AboutMeSection />
       </div>
 
       <div id="testimonial" data-webild-section="TestimonialStackPortraits" data-webild-section-id="TestimonialStackPortraits-1" data-section="testimonial">
