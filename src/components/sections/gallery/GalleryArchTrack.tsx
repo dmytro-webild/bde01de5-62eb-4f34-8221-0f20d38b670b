@@ -32,12 +32,14 @@ import {
   Lock,
   Unlock,
   Key,
-  ShieldCheck
+  ShieldCheck,
+  Disc
 } from "lucide-react";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import Media, { MotionMedia } from "@/components/kit/Media";
 import { GALLERY_ITEMS } from "@/data/galleryData";
+import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -197,7 +199,7 @@ const PRINT_SIZES = [
 
 type PrintSizeId = typeof PRINT_SIZES[number]["id"];
 
-type ViewMode = "grid" | "track" | "orbit";
+type ViewMode = "liquid" | "grid" | "track" | "orbit";
 type TiltForce = "mild" | "dynamic" | "extreme";
 
 const TILT_MULTIPLIER: Record<TiltForce, number> = {
@@ -1308,6 +1310,19 @@ const Heading = ({
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
           <button
             type="button"
+            onClick={() => setViewMode("liquid")}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
+              viewMode === "liquid"
+                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
+            )}
+          >
+            <Disc className="h-3.5 w-3.5 text-accent" /> Liquid Glass Lens
+          </button>
+
+          <button
+            type="button"
             onClick={() => setViewMode("grid")}
             className={cn(
               "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
@@ -1558,7 +1573,7 @@ const GalleryArchTrack = ({
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   const drift = useTransform(scrollYProgress, (p) => `${-SHIFT + clamp01(p) * 2 * SHIFT}%`);
 
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("liquid");
   const [tiltForce, setTiltForce] = useState<TiltForce>("dynamic");
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -1789,6 +1804,25 @@ const GalleryArchTrack = ({
       </div>
 
       {/* Viewport Modes */}
+      {viewMode === "liquid" && (
+        <div className="mx-auto w-[var(--container)] px-0">
+          <LiquidGlassCarousel
+            items={filteredItems.map((item) => ({
+              image: item.imageSrc,
+              title: item.title,
+              subtitle: item.category,
+              alt: item.imageAlt ?? item.title,
+              href: item.href,
+              category: item.category
+            }))}
+            onInspect={(glassItem) => {
+              const found = filteredItems.find((i) => i.imageSrc === glassItem.image || i.title === glassItem.title);
+              if (found) handleOpenVisualizeWall(found);
+            }}
+          />
+        </div>
+      )}
+
       {viewMode === "grid" && (
         <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
           {/* Grid Layout - 12 items per page with Drag-and-Drop support */}
