@@ -153,8 +153,8 @@ const WALL_SCENES = [
     name: "Museum Gallery Wall",
     icon: Building2,
     description: "Grand art museum gallery wall with subtle track spotlighting",
-    bgSrc: "photo://art museum gallery interior wall with spotlight",
-    bgAlt: "Art museum gallery interior wall with spotlight",
+    bgSrc: "https://img.b2bpic.net/free-photo/3d-cinema-theatre-room-with-seating_23-2151024849.jpg",
+    bgAlt: "3d cinema theatre room with seating",
     wallBgCss: "bg-neutral-900"
   },
   {
@@ -162,8 +162,8 @@ const WALL_SCENES = [
     name: "Fancy Apartment Wall",
     icon: Home,
     description: "Luxury modern apartment living room featuring stylish interior sofa & accent wall",
-    bgSrc: "photo://luxury modern apartment living room wall with sofa",
-    bgAlt: "Luxury modern apartment living room wall with sofa",
+    bgSrc: "https://img.b2bpic.net/free-photo/pillow-sofa_1203-3052.jpg",
+    bgAlt: "Pillow on sofa",
     wallBgCss: "bg-[#1c1917]"
   },
   {
@@ -171,8 +171,8 @@ const WALL_SCENES = [
     name: "Penthouse Lounge Wall",
     icon: Sun,
     description: "High-rise penthouse wall with panoramic ambient twilight glow",
-    bgSrc: "photo://modern penthouse living room wall high rise",
-    bgAlt: "Modern penthouse living room wall high rise",
+    bgSrc: "https://img.b2bpic.net/free-photo/mix-minimal-nordic-interior-design-with-japanese-wabi-sabi-style_23-2151160138.jpg",
+    bgAlt: "Mix of minimal nordic interior design with japanese wabi-sabi style",
     wallBgCss: "bg-[#0f172a]"
   },
   {
@@ -180,8 +180,8 @@ const WALL_SCENES = [
     name: "Scandinavian Loft Slat Wall",
     icon: Layers,
     description: "Architectural oak slat wall with natural daylighting and clean aesthetic",
-    bgSrc: "photo://scandinavian loft apartment interior wall",
-    bgAlt: "Scandinavian loft apartment interior wall",
+    bgSrc: "https://img.b2bpic.net/free-photo/interior-space-decorated-boho-style_23-2150771503.jpg",
+    bgAlt: "Interior space decorated in boho style",
     wallBgCss: "bg-[#262626]"
   }
 ] as const;
