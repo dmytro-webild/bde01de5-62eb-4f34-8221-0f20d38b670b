@@ -18,8 +18,8 @@ export default function HomePage() {
           subtitle="Photography by Jack Davis"
           label="( ©2026 Jack Davis )"
           primaryButton={{
-            text: "Book a Session",
-            href: "#contact-arch-window"
+            text: "Gallery",
+            href: "#gallery"
           }}
           secondaryButton={{
             text: "View Print Shop",
