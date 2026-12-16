@@ -14,6 +14,8 @@ type Action = { text: string; href: string };
 type ScreenWellHeroProps = {
   screens?: string[];
   title?: string;
+  subtitle?: string;
+  description?: string;
   label?: string;
   primaryButton?: Action;
   secondaryButton?: Action;
@@ -78,7 +80,9 @@ function makeCurvedScreen(width: number, height: number) {
 
 const ScreenWellHero = ({
   screens = DEFAULT_SCREENS,
-  title = "Capturing moments with clarity and emotion",
+  title = "From the front row to the middle of nowhere.",
+  subtitle = "Photography by Jack Davis.",
+  description,
   label = "( ©2026 Jack Davis )",
   primaryButton = { text: "Book a Session", href: "#contact-arch-window" },
   secondaryButton = { text: "View Print Shop", href: "#gallery" },
@@ -386,9 +390,14 @@ const ScreenWellHero = ({
               {label}
             </p>
           )}
-          <h1 className={cn("max-w-[14ch] text-balance text-[length:var(--text-h1)] leading-[1.02] tracking-[var(--heading-tracking)] text-foreground [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] [filter:drop-shadow(0_10px_30px_color-mix(in_srgb,var(--background)_80%,transparent))]", titleClassName)}>
+          <h1 className={cn("max-w-[20ch] text-balance text-[length:var(--text-h1)] leading-[1.05] tracking-[var(--heading-tracking)] text-foreground [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] [filter:drop-shadow(0_10px_30px_color-mix(in_srgb,var(--background)_80%,transparent))]", titleClassName)}>
             {title}
           </h1>
+          {(subtitle || description) && (
+            <p className="max-w-[32ch] text-balance text-[length:var(--text-h3)] text-muted-foreground font-mono tracking-wide">
+              {subtitle || description}
+            </p>
+          )}
           {(primaryButton || secondaryButton) && (
             <div className="pointer-events-auto flex flex-wrap justify-center gap-3 pt-2">
               {primaryButton && (
