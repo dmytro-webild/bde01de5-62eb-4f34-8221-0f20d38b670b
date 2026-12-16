@@ -85,7 +85,7 @@ const ScreenWellHero = ({
   subtitle = "Photography by Jack Davis",
   description,
   label = "( ©2026 Jack Davis )",
-  primaryButton = { text: "Book a Session", href: "#contact-arch-window" },
+  primaryButton = { text: "Gallery", href: "#gallery" },
   secondaryButton = { text: "View Print Shop", href: "#gallery" },
   length = 2.5,
   ariaLabel,
