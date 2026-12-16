@@ -25,7 +25,10 @@ import {
   Palette,
   Trash2,
   ExternalLink,
-  RotateCcw
+  RotateCcw,
+  GripVertical,
+  ArrowUp,
+  ArrowDown
 } from "lucide-react";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
@@ -199,32 +202,56 @@ const TILT_MULTIPLIER: Record<TiltForce, number> = {
   extreme: 35
 };
 
-// 3D Card with interactive mouse tracking & depth layers
+// 3D Card with interactive mouse tracking, depth layers & Drag-and-Drop manual positioning
 const Card3D = ({
   item,
   index,
   drift,
   tiltForce = "dynamic",
   cullMode = false,
+  dragMode = false,
+  isDragging = false,
+  isDragOver = false,
   onInspect,
   onVisualizeWall,
-  onDelete
+  onDelete,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp,
+  canMoveDown
 }: {
   item: Project;
   index: number;
   drift?: MotionValue<string>;
   tiltForce?: TiltForce;
   cullMode?: boolean;
+  dragMode?: boolean;
+  isDragging?: boolean;
+  isDragOver?: boolean;
   onInspect: (item: Project) => void;
   onVisualizeWall: (item: Project) => void;
   onDelete?: (item: Project) => void;
+  onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragLeave?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDrop?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragEnd?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
   const reduce = useReducedMotion();
 
   const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || !cardRef.current) return;
+    if (reduce || isDragging || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const dx = (e.clientX - rect.left) / rect.width - 0.5;
     const dy = (e.clientY - rect.top) / rect.height - 0.5;
@@ -246,18 +273,33 @@ const Card3D = ({
   return (
     <div
       ref={cardRef}
+      draggable={dragMode}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      className="group relative w-full cursor-pointer select-none [perspective:1200px]"
+      className={cn(
+        "group relative w-full select-none [perspective:1200px] transition-all duration-200",
+        dragMode ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
+        isDragging && "opacity-35 scale-95 border-2 border-dashed border-accent rounded-[var(--radius-card)]",
+        isDragOver && "scale-105 border-2 border-accent bg-accent/20 ring-4 ring-accent/40 shadow-2xl z-30 rounded-[var(--radius-card)]"
+      )}
     >
       <div
         className={cn(
           "relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border bg-card/85 p-4 backdrop-blur-md transition-all duration-300 ease-out group-hover:shadow-2xl",
-          cullMode ? "border-destructive/60 group-hover:border-destructive shadow-destructive/10" : "border-border group-hover:border-accent/60 group-hover:shadow-accent/15"
+          dragMode
+            ? "border-accent/70 shadow-accent/20"
+            : cullMode
+            ? "border-destructive/60 group-hover:border-destructive shadow-destructive/10"
+            : "border-border group-hover:border-accent/60 group-hover:shadow-accent/15"
         )}
         style={{
           transformStyle: "preserve-3d",
-          transform: tilt.isHovered
+          transform: !isDragging && tilt.isHovered
             ? `perspective(1000px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(25px) scale(1.02)`
             : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)",
           transition: tilt.isHovered ? "transform 0.1s ease-out, border-color 0.3s, box-shadow 0.3s" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s"
@@ -268,30 +310,68 @@ const Card3D = ({
           className="mb-3 flex items-center justify-between px-1 text-muted-foreground transition-transform duration-300"
           style={{ transform: tilt.isHovered ? "translateZ(25px)" : "translateZ(0px)" }}
         >
-          <span className="font-mono text-xs font-medium text-accent">
-            {pad(index + 1)} // {item.category ?? "Gallery"}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {dragMode && (
+              <GripVertical className="h-4 w-4 text-accent shrink-0 cursor-grab active:cursor-grabbing" aria-label="Drag to reposition photo" />
+            )}
+            <span className="font-mono text-xs font-medium text-accent">
+              {pad(index + 1)} // {item.category ?? "Gallery"}
+            </span>
+          </div>
 
-          {onDelete && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(item);
-              }}
-              title="Delete photo"
-              aria-label={`Delete ${item.title}`}
-              className={cn(
-                "flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] transition-all",
-                cullMode
-                  ? "bg-destructive text-destructive-foreground font-semibold shadow-sm"
-                  : "text-muted-foreground hover:bg-destructive hover:text-white"
-              )}
-            >
-              <Trash2 className="h-3 w-3" />
-              <span>{cullMode ? "Delete" : ""}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-1">
+            {dragMode && (
+              <div className="flex items-center gap-1 mr-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMoveUp?.();
+                  }}
+                  disabled={!canMoveUp}
+                  title="Move photo earlier in layout"
+                  aria-label="Move photo earlier"
+                  className="rounded-full bg-card/80 p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
+                >
+                  <ArrowUp className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMoveDown?.();
+                  }}
+                  disabled={!canMoveDown}
+                  title="Move photo later in layout"
+                  aria-label="Move photo later"
+                  className="rounded-full bg-card/80 p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
+                >
+                  <ArrowDown className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            {onDelete && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(item);
+                }}
+                title="Delete photo"
+                aria-label={`Delete ${item.title}`}
+                className={cn(
+                  "flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] transition-all",
+                  cullMode
+                    ? "bg-destructive text-destructive-foreground font-semibold shadow-sm"
+                    : "text-muted-foreground hover:bg-destructive hover:text-white"
+                )}
+              >
+                <Trash2 className="h-3 w-3" />
+                <span>{cullMode ? "Delete" : ""}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Photo Container - preserves original aspect ratio cleanly */}
@@ -312,6 +392,14 @@ const Card3D = ({
             }}
             className="h-full w-full object-contain transition-transform duration-500 will-change-transform"
           />
+
+          {/* Drag Overlay Badge */}
+          {dragMode && (
+            <div className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1 rounded-full bg-black/80 border border-accent/60 px-2.5 py-1 font-mono text-[10px] font-bold text-accent backdrop-blur-md shadow-md">
+              <GripVertical className="h-3 w-3 text-accent" />
+              <span>Drag handle</span>
+            </div>
+          )}
 
           {/* Quick Delete Overlay Button on top right */}
           {onDelete && (
@@ -1037,6 +1125,10 @@ const Heading = ({
   totalCount,
   cullMode,
   setCullMode,
+  dragMode,
+  setDragMode,
+  isReordered,
+  onResetOrder,
   deletedCount,
   onRestoreAll,
   reduce,
@@ -1054,6 +1146,10 @@ const Heading = ({
   totalCount: number;
   cullMode: boolean;
   setCullMode: (c: boolean) => void;
+  dragMode: boolean;
+  setDragMode: (d: boolean) => void;
+  isReordered: boolean;
+  onResetOrder: () => void;
   deletedCount: number;
   onRestoreAll: () => void;
   reduce: boolean;
@@ -1139,6 +1235,22 @@ const Heading = ({
             <Rotate3d className="h-3.5 w-3.5" /> 3D Orbit Stage
           </button>
 
+          {/* Drag & Drop Positioning Mode Toggle */}
+          <button
+            type="button"
+            onClick={() => setDragMode(!dragMode)}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
+              dragMode
+                ? "bg-accent text-accent-foreground border-accent font-semibold shadow-lg animate-pulse"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
+            )}
+            title="Toggle drag-and-drop photo positioning mode"
+          >
+            <GripVertical className="h-3.5 w-3.5" />
+            <span>{dragMode ? "Drag Mode Active" : "Drag & Drop Order"}</span>
+          </button>
+
           {/* Cull / Delete Mode Toggle */}
           <button
             type="button"
@@ -1168,6 +1280,40 @@ const Heading = ({
           </a>
         </div>
       </div>
+
+      {/* Drag & Drop Mode Info Banner */}
+      {dragMode && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 px-4 font-mono text-xs text-foreground backdrop-blur-md">
+          <div className="flex items-center gap-2">
+            <GripVertical className="h-4 w-4 text-accent shrink-0" />
+            <span>
+              <strong>Drag & Drop Positioning active:</strong> Drag photo cards or click the up/down arrows to manually reorder photos in your gallery layout.
+            </span>
+          </div>
+          {isReordered && (
+            <button
+              type="button"
+              onClick={onResetOrder}
+              className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/20 px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-accent hover:text-accent-foreground transition-all shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Reset Custom Order
+            </button>
+          )}
+        </div>
+      )}
+
+      {!dragMode && isReordered && (
+        <div className="flex items-center justify-between rounded-2xl border border-accent/30 bg-[#121215]/80 p-2.5 px-4 font-mono text-xs text-zinc-300 backdrop-blur-xl">
+          <span>Manual photo layout order applied.</span>
+          <button
+            type="button"
+            onClick={onResetOrder}
+            className="flex items-center gap-1.5 text-accent hover:underline font-semibold"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Reset Custom Order
+          </button>
+        </div>
+      )}
 
       {/* Cull Mode Notification / Info Banner */}
       {cullMode && (
@@ -1281,6 +1427,17 @@ const GalleryArchTrack = ({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 12;
 
+  // Custom manual reordering / positioning state
+  const [customItems, setCustomItems] = useState<Project[]>(items);
+  const [draggedSrc, setDraggedSrc] = useState<string | null>(null);
+  const [dragOverSrc, setDragOverSrc] = useState<string | null>(null);
+  const [dragMode, setDragMode] = useState<boolean>(false);
+  const [isReordered, setIsReordered] = useState<boolean>(false);
+
+  useEffect(() => {
+    setCustomItems(items);
+  }, [items]);
+
   // Cull / Delete state
   const [deletedSrcs, setDeletedSrcs] = useState<string[]>([]);
   const [cullMode, setCullMode] = useState<boolean>(false);
@@ -1291,6 +1448,75 @@ const GalleryArchTrack = ({
 
   const handleRestoreAll = () => {
     setDeletedSrcs([]);
+  };
+
+  // Reorder functions
+  const handleReorder = (sourceSrc: string, targetSrc: string) => {
+    if (!sourceSrc || !targetSrc || sourceSrc === targetSrc) return;
+    setCustomItems((prev) => {
+      const fromIdx = prev.findIndex((i) => i.imageSrc === sourceSrc);
+      const toIdx = prev.findIndex((i) => i.imageSrc === targetSrc);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+    setIsReordered(true);
+  };
+
+  const handleMoveStep = (itemSrc: string, direction: -1 | 1) => {
+    setCustomItems((prev) => {
+      const idx = prev.findIndex((i) => i.imageSrc === itemSrc);
+      if (idx === -1) return prev;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(idx, 1);
+      next.splice(targetIdx, 0, moved);
+      return next;
+    });
+    setIsReordered(true);
+  };
+
+  const handleResetOrder = () => {
+    setCustomItems(items);
+    setIsReordered(false);
+    setDraggedSrc(null);
+    setDragOverSrc(null);
+  };
+
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, src: string) => {
+    e.dataTransfer.setData("text/plain", src);
+    e.dataTransfer.effectAllowed = "move";
+    setDraggedSrc(src);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, src: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverSrc !== src) {
+      setDragOverSrc(src);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, targetSrc: string) => {
+    e.preventDefault();
+    const sourceSrc = e.dataTransfer.getData("text/plain") || draggedSrc;
+    if (sourceSrc && targetSrc) {
+      handleReorder(sourceSrc, targetSrc);
+    }
+    setDraggedSrc(null);
+    setDragOverSrc(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedSrc(null);
+    setDragOverSrc(null);
   };
 
   // Inspection / Wall visualization state
@@ -1320,8 +1546,8 @@ const GalleryArchTrack = ({
     "Food"
   ];
 
-  // Active non-deleted items
-  const activeItems = items.filter((i) => !deletedSrcs.includes(i.imageSrc));
+  // Active non-deleted items derived from customItems
+  const activeItems = customItems.filter((i) => !deletedSrcs.includes(i.imageSrc));
 
   // Calculate counts per group
   const categoryInfos: CategoryInfo[] = ORDERED_GROUPS.map((groupName) => {
@@ -1355,7 +1581,7 @@ const GalleryArchTrack = ({
 
   const track = filteredItems.map((item, index) => (
     <Card3D
-      key={item.title + index}
+      key={item.imageSrc + index}
       item={item}
       index={index}
       drift={reduce ? undefined : drift}
@@ -1387,6 +1613,10 @@ const GalleryArchTrack = ({
           totalCount={activeItems.length}
           cullMode={cullMode}
           setCullMode={setCullMode}
+          dragMode={dragMode}
+          setDragMode={setDragMode}
+          isReordered={isReordered}
+          onResetOrder={handleResetOrder}
           deletedCount={deletedSrcs.length}
           onRestoreAll={handleRestoreAll}
           reduce={reduce}
@@ -1397,20 +1627,35 @@ const GalleryArchTrack = ({
       {/* Viewport Modes */}
       {viewMode === "grid" && (
         <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
-          {/* Grid Layout - 12 items per page */}
+          {/* Grid Layout - 12 items per page with Drag-and-Drop support */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {paginatedItems.map((item, idx) => (
-              <Card3D
-                key={item.title + idx}
-                item={item}
-                index={(currentPage - 1) * pageSize + idx}
-                tiltForce={tiltForce}
-                cullMode={cullMode}
-                onInspect={handleOpenInspect}
-                onVisualizeWall={handleOpenVisualizeWall}
-                onDelete={handleDeletePhoto}
-              />
-            ))}
+            {paginatedItems.map((item, idx) => {
+              const globalIdx = customItems.findIndex((i) => i.imageSrc === item.imageSrc);
+              return (
+                <Card3D
+                  key={item.imageSrc + idx}
+                  item={item}
+                  index={(currentPage - 1) * pageSize + idx}
+                  tiltForce={tiltForce}
+                  cullMode={cullMode}
+                  dragMode={dragMode}
+                  isDragging={draggedSrc === item.imageSrc}
+                  isDragOver={dragOverSrc === item.imageSrc}
+                  onInspect={handleOpenInspect}
+                  onVisualizeWall={handleOpenVisualizeWall}
+                  onDelete={handleDeletePhoto}
+                  onDragStart={(e) => handleDragStart(e, item.imageSrc)}
+                  onDragOver={(e) => handleDragOver(e, item.imageSrc)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, item.imageSrc)}
+                  onDragEnd={handleDragEnd}
+                  onMoveUp={() => handleMoveStep(item.imageSrc, -1)}
+                  onMoveDown={() => handleMoveStep(item.imageSrc, 1)}
+                  canMoveUp={globalIdx > 0}
+                  canMoveDown={globalIdx < customItems.length - 1}
+                />
+              );
+            })}
           </div>
 
           {/* Liquid Glass Pagination Bar */}
