@@ -7,6 +7,7 @@ import { twMerge } from "tailwind-merge";
 import { FilmWaves, waveGlsl } from "@/components/kit/filmWaves";
 import { frameBudget } from "@/components/kit/frameBudget";
 import Subtitle3D from "@/components/ui/Subtitle3D";
+import { HERO_SCREENS } from "@/data/galleryData";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -26,19 +27,7 @@ type ScreenWellHeroProps = {
   titleClassName?: string;
 };
 
-const DEFAULT_SCREENS = [
-  "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg",
-  "https://img.b2bpic.net/free-photo/beautiful-architecture-window-building-pattern_1203-2435.jpg",
-  "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg",
-  "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg",
-  "https://img.b2bpic.net/free-photo/sea-foam-evening-waves-blue-water-texture-sunset_169016-72803.jpg",
-  "https://img.b2bpic.net/free-photo/young-man-sitting-logs-near-campfire-mountains-sky-full-stars_651396-3451.jpg",
-  "https://img.b2bpic.net/free-photo/aerial-drone-vertical-view-rally-support-country-s-european-integration_1268-23484.jpg",
-  "https://img.b2bpic.net/free-photo/singapore-skyline_53876-65131.jpg",
-  "https://img.b2bpic.net/free-photo/vibrant-night-sky-with-stars-nebula-galaxy_146671-19221.jpg",
-  "https://img.b2bpic.net/free-photo/blurred-spangles-scattered-table_23-2147992671.jpg",
-  "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg",
-];
+const DEFAULT_SCREENS = HERO_SCREENS;
 
 const RADIUS = 5;
 const FILL = 0.78;

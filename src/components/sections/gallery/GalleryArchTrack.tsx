@@ -25,6 +25,7 @@ import {
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import Media, { MotionMedia } from "@/components/kit/Media";
+import { GALLERY_ITEMS } from "@/data/galleryData";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -52,88 +53,7 @@ const SHIFT = (TRAVEL / (1 + 2 * TRAVEL)) * 100;
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const DEFAULT_ITEMS: Project[] = [
-  {
-    title: "Celestial Ridge",
-    date: "_02.26",
-    imageSrc: "https://img.b2bpic.net/free-photo/starry-sky-town_23-2151642630.jpg",
-    imageAlt: "Starry sky over the town",
-    category: "Astrophotography",
-    location: "High Desert Observatory",
-    details: "Deep night-sky exposure highlighting stellar constellations and crisp mountain contours.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Highland Mist",
-    date: "_01.26",
-    imageSrc: "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg?_wi=1",
-    imageAlt: "Mountain with fog and cloud in Sequoia National Park",
-    category: "Landscape",
-    location: "Sequoia Crest",
-    details: "Archival fine art print capturing dense atmospheric fog roll over ancient pine peaks.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Glass & Steel",
-    date: "_11.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/beautiful-architecture-window-building-pattern_1203-2435.jpg?_wi=1",
-    imageAlt: "Beautiful architecture window building pattern",
-    category: "Architecture",
-    location: "Civic Center Plaza",
-    details: "Symmetrical geometry exploring window grid reflections, hard shadows, and steel lines.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Nocturne Resonance",
-    date: "_10.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/close-up-people-having-fun-bar_23-2149220928.jpg",
-    imageAlt: "Close up people having fun at bar",
-    category: "Astrophotography",
-    location: "Live Night Amphitheater",
-    details: "Vibrant live performance atmospheric light waves and deep shadow contrast.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Coastal Horizon",
-    date: "_09.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg?_wi=1",
-    imageAlt: "Cathedrals beach on Atlantic ocean",
-    category: "Landscape",
-    location: "Atlantic Seaboard",
-    details: "Long exposure ocean tides framing natural stone cathedrals along the coastline.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Urban Monolith",
-    date: "_07.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg?_wi=1",
-    imageAlt: "Monochromatic urban minimal landscape",
-    category: "Architecture",
-    location: "Metropolitan Center",
-    details: "Minimalist urban shadow perspective with bold monochromatic contrast.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Studio Shadow",
-    date: "_05.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/spotlight-portrait-golden-hour_23-2151915117.jpg?_wi=1",
-    imageAlt: "Spotlight portrait during golden hour",
-    category: "Portrait",
-    location: "Studio Loft",
-    details: "Cinematic portrait utilizing golden hour window beams and sculptured shadows.",
-    href: "#contact-arch-window"
-  },
-  {
-    title: "Desert Silence",
-    date: "_03.25",
-    imageSrc: "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg?_wi=1",
-    imageAlt: "Calming scene with photorealistic idyllic sea landscape",
-    category: "Landscape",
-    location: "Pacific Ridge",
-    details: "Quiet coastal horizon rendered in soft pastel gradients during morning twilight.",
-    href: "#contact-arch-window"
-  }
-];
+const DEFAULT_ITEMS: Project[] = GALLERY_ITEMS;
 
 // Interactive Preset Filters for the 3D Lightbox Playground
 const PHOTO_FILTERS = [
