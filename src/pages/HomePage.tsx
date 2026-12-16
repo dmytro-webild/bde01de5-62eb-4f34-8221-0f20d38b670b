@@ -30,11 +30,11 @@ export default function HomePage() {
             "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg",
             "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg",
             "https://img.b2bpic.net/free-photo/sea-foam-evening-waves-blue-water-texture-sunset_169016-72803.jpg",
-            "photo://astrophotography milky way night sky starry mountain silhouette",
-            "photo://night concert stage lighting rock band performance crowd",
-            "photo://modern glass skyscraper illuminated at night architecture",
-            "photo://deep space nebula galaxy astrophotography night sky",
-            "photo://nighttime live music stage laser lights audience crowd performance",
+            "https://img.b2bpic.net/free-photo/starry-sky-town_23-2151642575.jpg",
+            "https://img.b2bpic.net/free-photo/artist-playing-guitar-jumping_23-2148751596.jpg",
+            "https://img.b2bpic.net/free-photo/modern-building-illuminated-night_1150-18357.jpg",
+            "https://img.b2bpic.net/free-photo/neon-energy-fields-ai-generated_268835-18492.jpg",
+            "https://img.b2bpic.net/free-photo/abstract-bokeh-background_23-2147815369.jpg",
             "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg"
           ]}
         />
