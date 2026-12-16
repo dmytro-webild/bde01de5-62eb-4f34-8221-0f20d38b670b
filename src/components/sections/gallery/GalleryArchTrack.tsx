@@ -1143,9 +1143,9 @@ const GalleryArchTrack = ({
   // Define the 9 distinct groups in exact requested order
   const ORDERED_GROUPS = [
     "Astrophotography",
-    "Architecture",
-    "Landscape",
-    "Portrait",
+    "Concerts",
+    "Light Painting",
+    "City & Architecture",
     "Aerial",
     "Nature & Wildlife",
     "People",
