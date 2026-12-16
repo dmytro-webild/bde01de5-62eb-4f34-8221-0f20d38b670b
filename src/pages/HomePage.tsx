@@ -58,7 +58,7 @@ export default function HomePage() {
             {
               title: "Highland Mist",
               date: "_01.26",
-              imageSrc: "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg?_wi=2",
               imageAlt: "Mountain with fog and cloud in Sequoia National Park",
               category: "Landscape",
               location: "Sequoia Crest",
@@ -68,7 +68,7 @@ export default function HomePage() {
             {
               title: "Glass & Steel",
               date: "_11.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/beautiful-architecture-window-building-pattern_1203-2435.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/beautiful-architecture-window-building-pattern_1203-2435.jpg?_wi=2",
               imageAlt: "Beautiful architecture window building pattern",
               category: "Architecture",
               location: "Civic Center Plaza",
@@ -88,7 +88,7 @@ export default function HomePage() {
             {
               title: "Coastal Horizon",
               date: "_09.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg?_wi=2",
               imageAlt: "Cathedrals beach on Atlantic ocean",
               category: "Landscape",
               location: "Atlantic Seaboard",
@@ -98,7 +98,7 @@ export default function HomePage() {
             {
               title: "Urban Monolith",
               date: "_07.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg?_wi=2",
               imageAlt: "Monochromatic urban minimal landscape",
               category: "Architecture",
               location: "Metropolitan Center",
@@ -108,7 +108,7 @@ export default function HomePage() {
             {
               title: "Studio Shadow",
               date: "_05.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/spotlight-portrait-golden-hour_23-2151915117.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/spotlight-portrait-golden-hour_23-2151915117.jpg?_wi=2",
               imageAlt: "Spotlight portrait during golden hour",
               category: "Portrait",
               location: "Studio Loft",
@@ -118,7 +118,7 @@ export default function HomePage() {
             {
               title: "Desert Silence",
               date: "_03.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg?_wi=2",
               imageAlt: "Calming scene with photorealistic idyllic sea landscape",
               category: "Landscape",
               location: "Pacific Ridge",
