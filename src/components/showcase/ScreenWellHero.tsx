@@ -6,6 +6,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { FilmWaves, waveGlsl } from "@/components/kit/filmWaves";
 import { frameBudget } from "@/components/kit/frameBudget";
+import Subtitle3D from "@/components/ui/Subtitle3D";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -81,7 +82,7 @@ function makeCurvedScreen(width: number, height: number) {
 const ScreenWellHero = ({
   screens = DEFAULT_SCREENS,
   title = "From the front row to the middle of nowhere.",
-  subtitle = "Photography by Jack Davis.",
+  subtitle = "Photography by Jack Davis",
   description,
   label = "( ©2026 Jack Davis )",
   primaryButton = { text: "Book a Session", href: "#contact-arch-window" },
@@ -394,9 +395,7 @@ const ScreenWellHero = ({
             {title}
           </h1>
           {(subtitle || description) && (
-            <p className="max-w-[32ch] text-balance text-[length:var(--text-h3)] text-muted-foreground font-mono tracking-wide">
-              {subtitle || description}
-            </p>
+            <Subtitle3D text={subtitle || description || ""} />
           )}
           {(primaryButton || secondaryButton) && (
             <div className="pointer-events-auto flex flex-wrap justify-center gap-3 pt-2">

@@ -124,6 +124,21 @@
   }
 }
 
+@keyframes float3d {
+  0%, 100% {
+    transform: rotateX(0deg) rotateY(0deg) translateZ(20px);
+  }
+  25% {
+    transform: rotateX(4deg) rotateY(-6deg) translateZ(24px);
+  }
+  50% {
+    transform: rotateX(-3deg) rotateY(5deg) translateZ(18px);
+  }
+  75% {
+    transform: rotateX(5deg) rotateY(4deg) translateZ(22px);
+  }
+}
+
 .animate-pulsate {
   animation: pulsate 1.5s infinite;
 }
