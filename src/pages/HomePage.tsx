@@ -14,7 +14,8 @@ export default function HomePage() {
 
       <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero" data-scene>
         <ScreenWellHero
-          title="Capturing moments with clarity and emotion"
+          title="From the front row to the middle of nowhere."
+          subtitle="Photography by Jack Davis."
           label="( ©2026 Jack Davis )"
           primaryButton={{
             text: "Book a Session",
