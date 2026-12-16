@@ -48,8 +48,8 @@ export default function HomePage() {
             {
               title: "Celestial Ridge",
               date: "_02.26",
-              imageSrc: "https://img.b2bpic.net/free-photo/starry-sky-town_23-2151642575.jpg",
-              imageAlt: "Starry sky over mountain town astrophotography",
+              imageSrc: "https://img.b2bpic.net/free-photo/breathtaking-scenery-milky-way-italian-alps_181624-27463.jpg",
+              imageAlt: "Breathtaking scenery of the Milky way over the Italian Alps",
               category: "Astrophotography",
               location: "High Desert Observatory",
               details: "Deep night-sky exposure highlighting stellar constellations and crisp mountain contours.",
@@ -78,8 +78,8 @@ export default function HomePage() {
             {
               title: "Nocturne Resonance",
               date: "_10.25",
-              imageSrc: "https://img.b2bpic.net/free-photo/neon-energy-fields-ai-generated_268835-18492.jpg",
-              imageAlt: "Neon lighting night stage performance",
+              imageSrc: "https://img.b2bpic.net/free-photo/girl-standing-metalic-wire-mesh_158595-4332.jpg",
+              imageAlt: "Girl standing behind metalic wire mesh",
               category: "Astrophotography",
               location: "Live Night Amphitheater",
               details: "Vibrant live performance atmospheric light waves and deep shadow contrast.",
