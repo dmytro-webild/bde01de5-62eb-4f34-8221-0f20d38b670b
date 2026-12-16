@@ -22,7 +22,7 @@ export default function HomePage() {
           }}
           secondaryButton={{
             text: "View Print Shop",
-            href: "#contact-arch-window"
+            href: "#gallery"
           }}
           screens={[
             "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg",
