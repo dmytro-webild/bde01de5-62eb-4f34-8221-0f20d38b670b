@@ -115,7 +115,9 @@ const NavbarCrossMenu = ({
           {logoSrc ? (
             <img src={logoSrc} alt={brand} decoding="async" className="h-[2rem] w-auto max-w-[8rem] object-contain" />
           ) : (
-            <p className="font-heading text-[length:var(--text-h3)] font-medium leading-none tracking-[var(--heading-tracking)]">{brand}</p>
+            <p className="text-xs sm:text-sm font-extrabold leading-none tracking-[0.2em] uppercase font-[family-name:'Syne',sans-serif]">
+              {brand}
+            </p>
           )}
         </motion.div>
       </a>
