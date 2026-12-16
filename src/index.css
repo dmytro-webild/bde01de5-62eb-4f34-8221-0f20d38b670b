@@ -1,0 +1,319 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+@import "./styles/animations.css";
+@import "./styles/masks.css";
+
+@theme {
+  --breakpoint-lg: 55rem;
+}
+
+/* webild:theme-ai */
+:root {
+  --primary-cta: #f3f0fb;
+  --primary-cta-text: #17131f;
+  --secondary-cta: #241e30;
+  --secondary-cta-text: #f3f0fb;
+  --background-accent: #dcd3ff;
+
+  --background: #17131f;
+  --foreground: #f3f0fb;
+  --card: #241e30;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--primary-cta);
+  --primary-foreground: var(--primary-cta-text);
+  --secondary: var(--secondary-cta);
+  --secondary-foreground: var(--secondary-cta-text);
+  --muted: #241e30;
+  --muted-foreground: #aca4bf;
+  --accent: var(--background-accent);
+  --accent-foreground: #0c0912;
+  --deep: #0c0912;
+  --deep-foreground: #f3f0fb;
+  --destructive: #f35b3a;
+  --destructive-foreground: #252525;
+  --border: #372f47;
+  --input: #c9ccd4;
+  --ring: var(--primary-cta);
+  --tint-1: #dcd3ff;
+  --tint-2: #ffd6ec;
+  --tint-3: #d2f4f0;
+
+  --font-heading: "Instrument Serif", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-label: "DM Mono", ui-monospace, Menlo, monospace;
+  --heading-weight: 500;
+  --heading-tracking: -0.035em;
+  --heading-leading: 1;
+  --text-display: clamp(4.5rem, 2.4rem + 9vw, 12rem);
+  --text-h1: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  --text-h2: clamp(1.875rem, 1.5rem + 1.6vw, 3rem);
+  --text-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  --text-body-lg: clamp(1.125rem, 1.02rem + 0.45vw, 1.5rem);
+  --text-body: clamp(1rem, 0.96rem + 0.16vw, 1.125rem);
+  --text-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-label: 0.8125rem;
+  --label-tracking: 0.02em;
+  --label-case: uppercase;
+
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --max-w: 1200px;
+  --container: min(100% - 2 * var(--gutter), var(--max-w));
+  --section-space: clamp(5rem, 3.8rem + 4vw, 8rem);
+  --gap: clamp(1rem, 0.9rem + 0.4vw, 1.5rem);
+  --grid-columns: 12;
+
+  --radius: 0.75rem;
+  --radius-card: 1.5rem;
+  --radius-button: 0.75rem;
+  --radius-image: 1.5rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.35s;
+  --dur-base: 0.9s;
+  --dur-slow: 1.3s;
+  --reveal-distance: 1.5rem;
+
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-tint-1: var(--tint-1);
+  --color-tint-2: var(--tint-2);
+  --color-tint-3: var(--tint-3);
+
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-label);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+    outline-color: color-mix(in srgb, var(--color-ring) 30%, transparent);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Instrument Serif", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+    line-height: var(--heading-leading);
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: var(--radius-button);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .btn-primary::before,
+  .btn-secondary::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--accent);
+    clip-path: inset(100% 0 0 0 round var(--radius-button));
+    transition: clip-path var(--dur-base) var(--ease-out);
+  }
+
+  .btn-primary:hover::before,
+  .btn-secondary:hover::before,
+  .btn-primary:focus-visible::before,
+  .btn-secondary:focus-visible::before {
+    clip-path: inset(0 0 0 0 round var(--radius-button));
+  }
+
+  .btn-label {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: var(--accent-foreground);
+  }
+
+  .btn-secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible {
+    color: var(--accent-foreground);
+  }
+
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--foreground);
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 1.75rem 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 0.375rem;
+    transition: background-size var(--dur-base) var(--ease-out);
+  }
+
+  .btn-link:hover {
+    background-size: 100% 1px;
+  }
+
+  [data-button="pill"] .btn-primary,
+  [data-button="pill"] .btn-secondary {
+    border-radius: 999px;
+    padding-inline: 1.5rem;
+  }
+
+  [data-button="square"] .btn-primary,
+  [data-button="square"] .btn-secondary {
+    border-radius: 0;
+  }
+
+  .kit-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: var(--radius-card);
+  }
+
+  [data-card="outline"] .kit-card {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  [data-card="deep"] .kit-card {
+    background: var(--deep);
+    color: var(--deep-foreground);
+  }
+
+  .kit-pattern {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  main:has(> .kit-pattern) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-pattern="grid"] .kit-pattern {
+    display: block;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 6rem 6rem;
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
+  }
+}
+
+[data-tone="deep"] {
+  --background: var(--deep);
+  --foreground: var(--deep-foreground);
+  --card: #241e30;
+  --card-foreground: var(--deep-foreground);
+  --primary: var(--deep-foreground);
+  --primary-foreground: var(--deep);
+  --secondary: #241e30;
+  --secondary-foreground: var(--deep-foreground);
+  --muted: #241e30;
+  --muted-foreground: #aca4bf;
+  --border: #372f47;
+  --input: color-mix(in srgb, var(--deep-foreground) 30%, var(--deep));
+  --ring: var(--deep-foreground);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+[data-section][data-tone="deep"] > * {
+  background-color: var(--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-primary::before,
+  .btn-secondary::before,
+  .btn-link,
+  .kit-card {
+    transition: none;
+  }
+}
