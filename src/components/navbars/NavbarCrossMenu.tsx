@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import Camera3DEmoji from "@/components/ui/Camera3DEmoji";
 
 type NavItem = { name: string; href: string };
 type Social = { label: string; href: string };
@@ -110,14 +111,24 @@ const NavbarCrossMenu = ({
         data-nav-chrome
         className={`fixed left-[var(--gutter)] top-[1.25rem] z-[80] flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-background" : dark.logo ? "text-deep-foreground" : "text-foreground"}`}
       >
-        <motion.div {...intro(0)} className="flex items-center">
+        <motion.div {...intro(0)} className="flex items-center gap-2">
           {logoSrc ? (
             <img src={logoSrc} alt={brand} decoding="async" className="h-[2rem] w-auto max-w-[8rem] object-contain" />
           ) : (
-            <p aria-hidden={monogram ? undefined : true} className="text-[length:var(--text-h3)] font-semibold leading-none tracking-[var(--heading-tracking)]">{glyph}</p>
+            <p className="font-heading text-[length:var(--text-h3)] font-medium leading-none tracking-[var(--heading-tracking)]">{brand}</p>
           )}
         </motion.div>
       </a>
+
+      <div
+        data-nav-chrome
+        className={`fixed right-[calc(var(--gutter)+3.5rem)] top-[1.25rem] z-[80] hidden sm:flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-background" : dark.menu ? "text-deep-foreground" : "text-foreground"}`}
+      >
+        <motion.div {...intro(0.04)} className="flex items-center gap-2 bg-card/70 dark:bg-card/60 backdrop-blur-md px-3 py-1 rounded-full border border-border/80 shadow-xs text-foreground">
+          <span className="font-label text-[length:var(--text-small)] font-bold tracking-widest uppercase">{glyph}</span>
+          <Camera3DEmoji size="sm" />
+        </motion.div>
+      </div>
 
       <button
         ref={menuRef}
