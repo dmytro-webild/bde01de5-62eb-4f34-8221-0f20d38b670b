@@ -8,6 +8,7 @@ export default function Layout() {
       <header data-webild-section="Header">
         <NavbarCrossMenu
           brand="Jack Davis Photography"
+          monogram="JHD"
           navItems={[
             {
               name: "Gallery",
