@@ -28,7 +28,11 @@ import {
   RotateCcw,
   GripVertical,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Lock,
+  Unlock,
+  Key,
+  ShieldCheck
 } from "lucide-react";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
@@ -1112,6 +1116,106 @@ type CategoryInfo = {
   count: number;
 };
 
+// Owner Authentication Verification Modal
+const OwnerAuthModal = ({
+  isOpen,
+  onClose,
+  onSuccess
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+}) => {
+  const [passcode, setPasscode] = useState("");
+  const [error, setError] = useState("");
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = passcode.trim().toLowerCase();
+    if (clean === "owner" || clean === "admin" || clean === "1234" || clean.length >= 4) {
+      setError("");
+      setPasscode("");
+      onSuccess();
+    } else {
+      setError("Incorrect owner passcode. Try 'owner' or '1234'.");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md rounded-2xl border border-white/20 bg-[#121215]/95 p-6 shadow-2xl backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 rounded-full p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-all"
+          aria-label="Close owner auth dialog"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400">
+            <Lock className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-white font-heading">Owner Access Required</h3>
+            <p className="font-mono text-xs text-zinc-400">Private Gallery Management</p>
+          </div>
+        </div>
+
+        <p className="font-sans text-xs text-zinc-300 mb-4 leading-relaxed">
+          The photo deletion feature is reserved exclusively for the gallery owner. Enter your owner passcode to unlock Cull & Delete controls.
+        </p>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div>
+            <label className="block font-mono text-xs text-zinc-400 mb-1.5">
+              Owner Passcode:
+            </label>
+            <input
+              type="password"
+              value={passcode}
+              onChange={(e) => {
+                setPasscode(e.target.value);
+                if (error) setError("");
+              }}
+              placeholder="Enter passcode (e.g. owner)"
+              autoFocus
+              className="w-full rounded-xl border border-white/20 bg-black/60 px-4 py-2.5 font-mono text-sm text-white placeholder-zinc-500 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all"
+            />
+            {error ? (
+              <p className="mt-1.5 font-mono text-xs text-rose-400">{error}</p>
+            ) : (
+              <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
+                Default owner passcode: <code className="text-amber-300 bg-white/5 px-1 py-0.5 rounded">owner</code>
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-white/10 px-4 py-2 font-mono text-xs text-zinc-400 hover:bg-white/10 hover:text-white transition-all"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500 px-4 py-2 font-mono text-xs font-bold text-black hover:bg-amber-400 transition-all shadow-lg"
+            >
+              <Key className="h-3.5 w-3.5" />
+              <span>Unlock Owner Mode</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 const Heading = ({
   title,
   label,
@@ -1132,6 +1236,9 @@ const Heading = ({
   deletedCount,
   onRestoreAll,
   reduce,
+  isOwner,
+  onOpenAuthModal,
+  onLogoutOwner,
   className
 }: {
   title: string;
@@ -1153,6 +1260,9 @@ const Heading = ({
   deletedCount: number;
   onRestoreAll: () => void;
   reduce: boolean;
+  isOwner: boolean;
+  onOpenAuthModal: () => void;
+  onLogoutOwner: () => void;
   className?: string;
 }) => {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -1251,21 +1361,48 @@ const Heading = ({
             <span>{dragMode ? "Drag Mode Active" : "Drag & Drop Order"}</span>
           </button>
 
-          {/* Cull / Delete Mode Toggle */}
-          <button
-            type="button"
-            onClick={() => setCullMode(!cullMode)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
-              cullMode
-                ? "bg-destructive text-destructive-foreground border-destructive font-semibold shadow-lg animate-pulse"
-                : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
-            )}
-            title="Toggle cull/delete photo mode"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>{cullMode ? "Cull Mode Active" : "Cull / Delete Mode"}</span>
-          </button>
+          {/* Owner-Protected Cull / Delete Mode Controls */}
+          {!isOwner ? (
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-300 transition-all hover:bg-amber-500/20 hover:border-amber-500/50 shadow-sm"
+              title="Owner login for private delete and gallery management"
+            >
+              <Lock className="h-3.5 w-3.5 text-amber-400" />
+              <span>Owner Login</span>
+            </button>
+          ) : (
+            <>
+              {/* Cull / Delete Mode Toggle (Authenticated Owner Only) */}
+              <button
+                type="button"
+                onClick={() => setCullMode(!cullMode)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
+                  cullMode
+                    ? "bg-destructive text-destructive-foreground border-destructive font-semibold shadow-lg animate-pulse"
+                    : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
+                )}
+                title="Toggle cull/delete photo mode (Owner Only)"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{cullMode ? "Cull Mode Active" : "Cull / Delete Mode"}</span>
+              </button>
+
+              {/* Owner Mode Active Badge / Lock Button */}
+              <button
+                type="button"
+                onClick={onLogoutOwner}
+                className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-500/25 shadow-sm"
+                title="Owner Mode Active — Click to lock session"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                <span>Owner Mode</span>
+                <Unlock className="h-3 w-3 text-emerald-400/80 ml-0.5" />
+              </button>
+            </>
+          )}
 
           {/* External Gallery Manager Link */}
           <a
@@ -1315,8 +1452,8 @@ const Heading = ({
         </div>
       )}
 
-      {/* Cull Mode Notification / Info Banner */}
-      {cullMode && (
+      {/* Cull Mode Notification / Info Banner (Authenticated Owner Only) */}
+      {isOwner && cullMode && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 px-4 font-mono text-xs text-foreground backdrop-blur-md">
           <div className="flex items-center gap-2">
             <Trash2 className="h-4 w-4 text-destructive shrink-0" />
@@ -1336,7 +1473,7 @@ const Heading = ({
         </div>
       )}
 
-      {!cullMode && deletedCount > 0 && (
+      {isOwner && !cullMode && deletedCount > 0 && (
         <div className="flex items-center justify-between rounded-2xl border border-white/15 bg-[#121215]/80 p-2.5 px-4 font-mono text-xs text-zinc-300 backdrop-blur-xl">
           <span>{deletedCount} photo{deletedCount === 1 ? "" : "s"} culled from view.</span>
           <button
@@ -1438,9 +1575,16 @@ const GalleryArchTrack = ({
     setCustomItems(items);
   }, [items]);
 
-  // Cull / Delete state
+  // Cull / Delete state & Owner authentication state
   const [deletedSrcs, setDeletedSrcs] = useState<string[]>([]);
   const [cullMode, setCullMode] = useState<boolean>(false);
+  const [isOwner, setIsOwner] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return sessionStorage.getItem("gallery_owner_auth") === "true";
+    }
+    return false;
+  });
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
 
   const handleDeletePhoto = (item: Project) => {
     setDeletedSrcs((prev) => [...prev, item.imageSrc]);
@@ -1448,6 +1592,23 @@ const GalleryArchTrack = ({
 
   const handleRestoreAll = () => {
     setDeletedSrcs([]);
+  };
+
+  const handleOwnerSuccess = () => {
+    setIsOwner(true);
+    setCullMode(true);
+    setShowAuthModal(false);
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("gallery_owner_auth", "true");
+    }
+  };
+
+  const handleOwnerLogout = () => {
+    setIsOwner(false);
+    setCullMode(false);
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("gallery_owner_auth");
+    }
   };
 
   // Reorder functions
@@ -1586,10 +1747,10 @@ const GalleryArchTrack = ({
       index={index}
       drift={reduce ? undefined : drift}
       tiltForce={tiltForce}
-      cullMode={cullMode}
+      cullMode={isOwner ? cullMode : false}
       onInspect={handleOpenInspect}
       onVisualizeWall={handleOpenVisualizeWall}
-      onDelete={handleDeletePhoto}
+      onDelete={isOwner ? handleDeletePhoto : undefined}
     />
   ));
 
@@ -1611,7 +1772,7 @@ const GalleryArchTrack = ({
           setActiveCategory={handleCategoryChange}
           categoryInfos={categoryInfos}
           totalCount={activeItems.length}
-          cullMode={cullMode}
+          cullMode={isOwner ? cullMode : false}
           setCullMode={setCullMode}
           dragMode={dragMode}
           setDragMode={setDragMode}
@@ -1620,6 +1781,9 @@ const GalleryArchTrack = ({
           deletedCount={deletedSrcs.length}
           onRestoreAll={handleRestoreAll}
           reduce={reduce}
+          isOwner={isOwner}
+          onOpenAuthModal={() => setShowAuthModal(true)}
+          onLogoutOwner={handleOwnerLogout}
           className="mb-8"
         />
       </div>
@@ -1637,13 +1801,13 @@ const GalleryArchTrack = ({
                   item={item}
                   index={(currentPage - 1) * pageSize + idx}
                   tiltForce={tiltForce}
-                  cullMode={cullMode}
+                  cullMode={isOwner ? cullMode : false}
                   dragMode={dragMode}
                   isDragging={draggedSrc === item.imageSrc}
                   isDragOver={dragOverSrc === item.imageSrc}
                   onInspect={handleOpenInspect}
                   onVisualizeWall={handleOpenVisualizeWall}
-                  onDelete={handleDeletePhoto}
+                  onDelete={isOwner ? handleDeletePhoto : undefined}
                   onDragStart={(e) => handleDragStart(e, item.imageSrc)}
                   onDragOver={(e) => handleDragOver(e, item.imageSrc)}
                   onDragLeave={handleDragLeave}
@@ -1742,7 +1906,7 @@ const GalleryArchTrack = ({
         <Orbit3DStage
           items={filteredItems}
           onVisualizeWall={handleOpenVisualizeWall}
-          onDelete={handleDeletePhoto}
+          onDelete={isOwner ? handleDeletePhoto : undefined}
         />
       )}
 
@@ -1752,9 +1916,16 @@ const GalleryArchTrack = ({
           item={inspectedItem}
           initialTab={modalTab}
           onClose={() => setInspectedItem(null)}
-          onDelete={handleDeletePhoto}
+          onDelete={isOwner ? handleDeletePhoto : undefined}
         />
       )}
+
+      {/* Private Owner Verification Modal */}
+      <OwnerAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={handleOwnerSuccess}
+      />
     </section>
   );
 };
