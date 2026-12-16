@@ -1,4 +1,4 @@
-import HeroArchWordmark from "@/components/sections/hero/HeroArchWordmark";
+import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import GalleryArchTrack from "@/components/sections/gallery/GalleryArchTrack";
 import TestimonialStackPortraits from "@/components/sections/testimonial/TestimonialStackPortraits";
 import FaqBlurAccordion from "@/components/sections/faq/FaqBlurAccordion";
@@ -12,15 +12,10 @@ export default function HomePage() {
         label="Jack Davis Photography"
       />
 
-      <div id="hero" data-webild-section="HeroArchWordmark" data-webild-section-id="HeroArchWordmark-1" data-section="hero" data-scene>
-        <HeroArchWordmark
+      <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero" data-scene>
+        <ScreenWellHero
           title="Capturing moments with clarity and emotion"
-          rotatingWords={[
-            "moments",
-            "stories",
-            "details"
-          ]}
-          rotateIn="middle"
+          label="( ©2026 Jack Davis )"
           primaryButton={{
             text: "Book a Session",
             href: "#contact-arch-window"
@@ -29,33 +24,19 @@ export default function HomePage() {
             text: "View Print Shop",
             href: "#contact-arch-window"
           }}
-          items={[
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/sea-foam-evening-waves-blue-water-texture-sunset_169016-72803.jpg",
-              imageAlt: "long exposure of ocean waves"
-            },
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/detailed-view-autumn-leaf_23-2151987836.jpg",
-              imageAlt: "macro close up of autumn leaf"
-            },
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/overhead-view-coffee-cup-pen-small-clipboard-eyeglasses-textured-backdrop_23-2147909947.jpg",
-              imageAlt: "desk with coffee and blank tag"
-            },
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/beautiful-shot-calm-waves-beach_181624-47111.jpg",
-              imageAlt: "calm waves at the beach"
-            },
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/blank-empty-beautiful-photoframe-white-desk_23-2148076655.jpg",
-              imageAlt: "empty picture frame on white desk"
-            },
-            {
-              imageSrc: "https://img.b2bpic.net/free-photo/view-room-decor-made-up-frames-plates-with-magazine_23-2149308913.jpg",
-              imageAlt: "room decor with frames and plates"
-            }
+          screens={[
+            "https://img.b2bpic.net/free-photo/mountain-with-fog-cloud-sequoia-national-park_649448-2574.jpg",
+            "https://img.b2bpic.net/free-photo/beautiful-architecture-window-building-pattern_1203-2435.jpg",
+            "https://img.b2bpic.net/free-photo/cathedrals-beach-playa-de-las-catedrales-atlantic-ocean_181624-48575.jpg",
+            "https://img.b2bpic.net/free-photo/monochromatic-urban-minimal-landscape_23-2151012385.jpg",
+            "https://img.b2bpic.net/free-photo/sea-foam-evening-waves-blue-water-texture-sunset_169016-72803.jpg",
+            "photo://astrophotography milky way night sky starry mountain silhouette",
+            "photo://night concert stage lighting rock band performance crowd",
+            "photo://modern glass skyscraper illuminated at night architecture",
+            "photo://deep space nebula galaxy astrophotography night sky",
+            "photo://nighttime live music stage laser lights audience crowd performance",
+            "https://img.b2bpic.net/free-photo/calming-scene-with-photorealistic-idyllic-sea-landscape_23-2151358787.jpg"
           ]}
-          introDelay={1.5}
         />
       </div>
 
