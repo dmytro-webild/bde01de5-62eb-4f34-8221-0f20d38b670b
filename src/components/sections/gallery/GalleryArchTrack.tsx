@@ -13,6 +13,8 @@ import {
   Eye,
   ArrowRight,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Frame,
   Building2,
   Home,
@@ -35,7 +37,7 @@ export type Project = {
   imageSrc: string;
   imageAlt?: string;
   href?: string;
-  category?: "Astrophotography" | "Architecture" | "Landscape" | "Portrait" | string;
+  category?: string;
   details?: string;
   location?: string;
 };
@@ -185,7 +187,7 @@ const PRINT_SIZES = [
 
 type PrintSizeId = typeof PRINT_SIZES[number]["id"];
 
-type ViewMode = "track" | "orbit" | "grid";
+type ViewMode = "grid" | "track" | "orbit";
 type TiltForce = "mild" | "dynamic" | "extreme";
 
 const TILT_MULTIPLIER: Record<TiltForce, number> = {
@@ -234,24 +236,19 @@ const Card3D = ({
     setTilt({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
   };
 
-  const isWide = index % 3 === 1;
-
   return (
     <div
       ref={cardRef}
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      className={cn(
-        "group relative cursor-pointer select-none [perspective:1200px]",
-        isWide ? "w-[min(65svh,88vw)] md:w-[min(70svh,46vw)]" : "w-[min(54svh,82vw)] md:w-[min(58svh,38vw)]"
-      )}
+      className="group relative w-full cursor-pointer select-none [perspective:1200px]"
     >
       <div
         className="relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-card/85 p-4 backdrop-blur-md transition-all duration-300 ease-out group-hover:border-accent/60 group-hover:shadow-2xl group-hover:shadow-accent/15"
         style={{
           transformStyle: "preserve-3d",
           transform: tilt.isHovered
-            ? `perspective(1000px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(35px) scale(1.02)`
+            ? `perspective(1000px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(25px) scale(1.02)`
             : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)",
           transition: tilt.isHovered ? "transform 0.1s ease-out, border-color 0.3s, box-shadow 0.3s" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s"
         }}
@@ -259,20 +256,15 @@ const Card3D = ({
         {/* Header Metadata floating in 3D */}
         <div
           className="mb-3 flex items-center justify-between px-1 text-muted-foreground transition-transform duration-300"
-          style={{ transform: tilt.isHovered ? "translateZ(30px)" : "translateZ(0px)" }}
+          style={{ transform: tilt.isHovered ? "translateZ(25px)" : "translateZ(0px)" }}
         >
-          <span className="font-mono text-[length:var(--text-label)] font-medium text-accent">
+          <span className="font-mono text-xs font-medium text-accent">
             {pad(index + 1)} // {item.category ?? "Gallery"}
           </span>
-          {item.date && (
-            <span className="font-mono text-[length:var(--text-label)]">
-              {item.date}
-            </span>
-          )}
         </div>
 
-        {/* Photo Container with 3D Image Parallax */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/40 md:aspect-[3/4]">
+        {/* Photo Container - preserves original aspect ratio cleanly */}
+        <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/70 flex items-center justify-center">
           <MotionMedia
             src={item.imageSrc}
             alt={item.imageAlt ?? item.title}
@@ -283,19 +275,19 @@ const Card3D = ({
               left: drift ? `${-TRAVEL * 100}%` : 0,
               width: drift ? `${(1 + 2 * TRAVEL) * 100}%` : "100%",
               transform: tilt.isHovered
-                ? `translate3d(${-tilt.rotY * 0.8}px, ${tilt.rotX * 0.8}px, 0) scale(1.1)`
+                ? `translate3d(${-tilt.rotY * 0.5}px, ${tilt.rotX * 0.5}px, 0) scale(1.05)`
                 : "translate3d(0,0,0) scale(1)",
               transition: tilt.isHovered ? "transform 0.1s ease-out" : "transform 0.6s ease-out"
             }}
-            className="absolute inset-0 h-full w-full max-w-none object-cover will-change-transform"
+            className="h-full w-full object-contain transition-transform duration-500 will-change-transform"
           />
 
-          {/* Interactive Glare overlay tracking mouse */}
+          {/* Glare overlay */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             style={{
-              background: `radial-gradient(circle 350px at ${tilt.glareX}% ${tilt.glareY}%, rgba(244, 240, 255, 0.22) 0%, rgba(244, 240, 255, 0.05) 45%, transparent 80%)`
+              background: `radial-gradient(circle 350px at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 45%, transparent 80%)`
             }}
           />
 
@@ -303,7 +295,7 @@ const Card3D = ({
           <div
             className="absolute bottom-3 left-3 right-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between transition-transform duration-300"
             style={{
-              transform: tilt.isHovered ? "translateZ(55px)" : "translateZ(0px)"
+              transform: tilt.isHovered ? "translateZ(40px)" : "translateZ(0px)"
             }}
           >
             <button
@@ -312,10 +304,10 @@ const Card3D = ({
                 e.stopPropagation();
                 onVisualizeWall(item);
               }}
-              className="flex items-center justify-center gap-1.5 rounded-full border border-border bg-accent px-3.5 py-1.5 font-mono text-xs font-semibold text-accent-foreground shadow-lg transition-all hover:scale-105 hover:shadow-accent/40"
+              className="flex items-center justify-center gap-1.5 rounded-full border border-border bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-accent-foreground shadow-lg transition-all hover:scale-105 hover:shadow-accent/40"
             >
               <Frame className="h-3.5 w-3.5" />
-              <span>Visualize on your wall</span>
+              <span>Visualize on wall</span>
             </button>
 
             <button
@@ -335,16 +327,14 @@ const Card3D = ({
         {/* Footer info floating in 3D */}
         <div
           className="mt-3.5 flex items-baseline justify-between px-1 transition-transform duration-300"
-          style={{ transform: tilt.isHovered ? "translateZ(40px)" : "translateZ(0px)" }}
+          style={{ transform: tilt.isHovered ? "translateZ(30px)" : "translateZ(0px)" }}
         >
           <h3 className="font-heading text-[length:var(--text-h3)] font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
             {item.title}
           </h3>
-          {item.location && (
-            <span className="font-mono text-xs text-muted-foreground">
-              {item.location}
-            </span>
-          )}
+          <span className="font-mono text-xs text-muted-foreground">
+            {item.category}
+          </span>
         </div>
       </div>
     </div>
@@ -367,15 +357,15 @@ const Orbit3DStage = ({
 
   const handleNext = () => {
     setActiveIndex((prev) => (prev + 1) % total);
-    setRotY((prev) => prev - 360 / total);
+    setRotY((prev) => prev - 360 / Math.max(1, total));
   };
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
-    setRotY((prev) => prev + 360 / total);
+    setRotY((prev) => prev + 360 / Math.max(1, total));
   };
 
-  // Mouse tilt on the orbit stage
+  // Mouse tilt on orbit stage
   const [stageTilt, setStageTilt] = useState({ x: 0, y: 0 });
   const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
     if (reduce || !stageRef.current) return;
@@ -389,16 +379,24 @@ const Orbit3DStage = ({
     setStageTilt({ x: 0, y: 0 });
   };
 
+  if (total === 0) {
+    return (
+      <div className="py-20 text-center font-mono text-sm text-muted-foreground">
+        No photos found in this section.
+      </div>
+    );
+  }
+
   return (
     <div
       ref={stageRef}
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      className="relative flex min-h-[75vh] w-full flex-col items-center justify-center overflow-hidden py-8 [perspective:1400px]"
+      className="relative flex min-h-[70vh] w-full flex-col items-center justify-center overflow-hidden py-8 [perspective:1400px]"
     >
       {/* Dynamic 3D Orbit Ring */}
       <div
-        className="relative flex h-[58vh] w-full items-center justify-center transition-transform duration-700 ease-out [transform-style:preserve-3d]"
+        className="relative flex h-[52vh] w-full items-center justify-center transition-transform duration-700 ease-out [transform-style:preserve-3d]"
         style={{
           transform: `rotateX(${stageTilt.x.toFixed(2)}deg) rotateY(${(rotY + stageTilt.y).toFixed(2)}deg)`
         }}
@@ -424,7 +422,7 @@ const Orbit3DStage = ({
               )}
               style={{
                 transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-                width: "min(46svh, 320px)"
+                width: "min(42svh, 300px)"
               }}
             >
               <div
@@ -433,8 +431,8 @@ const Orbit3DStage = ({
                   isActive ? "border-accent shadow-2xl shadow-accent/20" : "border-border hover:border-accent/50"
                 )}
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-image)]">
-                  <Media src={item.imageSrc} alt={item.imageAlt ?? item.title} className="h-full w-full object-cover" />
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/60 flex items-center justify-center">
+                  <Media src={item.imageSrc} alt={item.imageAlt ?? item.title} className="h-full w-full object-contain" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-70" />
                   <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-2 text-white">
                     <span className="font-mono text-xs uppercase text-accent font-semibold">{item.category}</span>
@@ -446,11 +444,11 @@ const Orbit3DStage = ({
                       }}
                       className="flex items-center justify-center gap-1.5 rounded-full bg-accent px-3 py-1 font-mono text-xs font-bold text-accent-foreground shadow-md transition-transform hover:scale-105"
                     >
-                      <Frame className="h-3.5 w-3.5" /> Visualize on your wall
+                      <Frame className="h-3.5 w-3.5" /> Visualize on wall
                     </button>
                   </div>
                 </div>
-                <h4 className="mt-3 text-center font-heading text-xl text-foreground">{item.title}</h4>
+                <h4 className="mt-3 text-center font-heading text-lg text-foreground">{item.title}</h4>
               </div>
             </div>
           );
@@ -547,7 +545,6 @@ const Lightbox3DModal = ({
     setIsDragging(false);
   };
 
-  // Keyboard navigation & close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -559,7 +556,6 @@ const Lightbox3DModal = ({
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6">
-        {/* Backdrop blur overlay */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -568,7 +564,6 @@ const Lightbox3DModal = ({
           className="absolute inset-0 bg-background/90 backdrop-blur-xl"
         />
 
-        {/* Modal Window */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -576,7 +571,6 @@ const Lightbox3DModal = ({
           transition={{ type: "spring", damping: 25, stiffness: 220 }}
           className="relative z-10 flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-card/95 shadow-2xl backdrop-blur-2xl"
         >
-          {/* Modal Header & Interactive Tab Navigation */}
           <div className="flex flex-col gap-3 border-b border-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
@@ -584,11 +578,10 @@ const Lightbox3DModal = ({
               </span>
               <div>
                 <h3 className="font-heading text-xl md:text-2xl leading-none text-foreground">{item.title}</h3>
-                <p className="font-mono text-xs text-muted-foreground mt-0.5">{item.category} • {item.location ?? "Gallery Print Collection"}</p>
+                <p className="font-mono text-xs text-muted-foreground mt-0.5">{item.category} • Fine Art Collection</p>
               </div>
             </div>
 
-            {/* Mode Switcher Tabs */}
             <div className="flex items-center gap-2">
               <div className="flex rounded-full border border-border bg-card p-1">
                 <button
@@ -601,7 +594,7 @@ const Lightbox3DModal = ({
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Frame className="h-3.5 w-3.5" /> Visualize on your wall
+                  <Frame className="h-3.5 w-3.5" /> Visualize on wall
                 </button>
                 <button
                   type="button"
@@ -628,37 +621,29 @@ const Lightbox3DModal = ({
             </div>
           </div>
 
-          {/* Modal Main Content */}
           {activeTab === "wall" ? (
-            /* ================= WALL VISUALIZATION TAB ================= */
             <div className="grid flex-1 overflow-hidden lg:grid-cols-12">
-              {/* Left/Main Stage: AI Wall Viewport */}
               <div className="relative flex flex-col items-center justify-center overflow-hidden bg-black/80 p-4 md:p-8 lg:col-span-8">
-                {/* Room Background Image */}
                 <div className="absolute inset-0 overflow-hidden">
                   <Media
                     src={wallScene.bgSrc}
                     alt={wallScene.bgAlt}
                     className="h-full w-full object-cover opacity-60 scale-105 filter blur-[1px] transition-all duration-700"
                   />
-                  {/* Dynamic AI Ambient Overlay */}
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 transition-all duration-500"
                     style={{ background: aiEdit.ambientCss }}
                   />
-                  {/* Wall texture shadow vignette */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60" />
                 </div>
 
-                {/* Centered Framed Photo on the Wall */}
                 <div
                   className={cn(
                     "relative z-10 transition-all duration-500 ease-out flex flex-col items-center justify-center",
                     printSize.scaleClass
                   )}
                 >
-                  {/* The Framed Canvas */}
                   <div
                     className={cn(
                       "relative overflow-hidden transition-all duration-500",
@@ -666,9 +651,7 @@ const Lightbox3DModal = ({
                       frameStyle.shadowClass
                     )}
                   >
-                    {/* Archival Passe-Partout Matting */}
                     <div className={cn("relative transition-colors duration-300", frameStyle.matClass)}>
-                      {/* Photo artwork with AI Edit Filter */}
                       <div className="relative overflow-hidden shadow-inner bg-black">
                         <Media
                           src={item.imageSrc}
@@ -676,7 +659,6 @@ const Lightbox3DModal = ({
                           className="w-full object-contain transition-all duration-500 max-h-[48vh]"
                           style={{ filter: aiEdit.filterCss }}
                         />
-                        {/* Glass Reflection Overlay */}
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/15 via-transparent to-white/5 opacity-50"
@@ -685,7 +667,6 @@ const Lightbox3DModal = ({
                     </div>
                   </div>
 
-                  {/* Wall Tag */}
                   <div className="mt-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-3.5 py-1 text-white backdrop-blur-md">
                     <Sparkles className="h-3.5 w-3.5 text-accent" />
                     <span className="font-mono text-[11px] font-medium tracking-wide">
@@ -694,7 +675,6 @@ const Lightbox3DModal = ({
                   </div>
                 </div>
 
-                {/* Scene Indicator Footer */}
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between rounded-xl border border-white/10 bg-black/50 p-2.5 backdrop-blur-md">
                   <div className="flex items-center gap-2 text-xs font-mono text-zinc-300">
                     <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
@@ -706,10 +686,8 @@ const Lightbox3DModal = ({
                 </div>
               </div>
 
-              {/* Right Panel: Interactive AI Wall Controls */}
               <div className="flex flex-col justify-between overflow-y-auto border-t border-border bg-card/60 p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
                 <div className="space-y-6">
-                  {/* Wall Environment Selector */}
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
                       <Home className="h-3.5 w-3.5" /> 1. Select Room & Wall Scene
@@ -745,7 +723,6 @@ const Lightbox3DModal = ({
                     </div>
                   </div>
 
-                  {/* AI Lighting Edit Presets */}
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
                       <Sparkles className="h-3.5 w-3.5" /> 2. AI Interior Lighting Edit
@@ -776,7 +753,6 @@ const Lightbox3DModal = ({
                     </div>
                   </div>
 
-                  {/* Frame Style Selector */}
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
                       <Palette className="h-3.5 w-3.5" /> 3. Frame & Matting Finish
@@ -804,7 +780,6 @@ const Lightbox3DModal = ({
                     </div>
                   </div>
 
-                  {/* Print Sizing Selector */}
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
                       <Maximize2 className="h-3.5 w-3.5" /> 4. Archival Print Sizing
@@ -832,7 +807,6 @@ const Lightbox3DModal = ({
                   </div>
                 </div>
 
-                {/* Final Inquiry CTA */}
                 <div className="mt-6 border-t border-border pt-4">
                   <a
                     href="#contact-arch-window"
@@ -845,9 +819,7 @@ const Lightbox3DModal = ({
               </div>
             </div>
           ) : (
-            /* ================= 3D ORBIT & FX INSPECTOR TAB ================= */
             <div className="grid flex-1 overflow-hidden lg:grid-cols-12">
-              {/* Left/Main: Interactive 3D Orbit Viewport */}
               <div
                 onMouseDown={handlePointerDown}
                 onMouseMove={handlePointerMove}
@@ -858,7 +830,6 @@ const Lightbox3DModal = ({
                   isDragging ? "cursor-grabbing" : "cursor-grab"
                 )}
               >
-                {/* Dynamic 3D Spotlight Effect tracking cursor */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-300"
@@ -867,7 +838,6 @@ const Lightbox3DModal = ({
                   }}
                 />
 
-                {/* 3D Photo Card inside Viewport */}
                 <div
                   className="relative max-h-[62vh] w-full max-w-lg transition-transform duration-100 ease-out [transform-style:preserve-3d]"
                   style={{
@@ -881,15 +851,10 @@ const Lightbox3DModal = ({
                       alt={item.imageAlt ?? item.title}
                       className="max-h-[58vh] w-full object-contain"
                     />
-
-                    {/* Surface Glass Reflection */}
-                    <div
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-white/5 opacity-40"
-                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-white/5 opacity-40" />
                   </div>
                 </div>
 
-                {/* Viewport Overlay Controls */}
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl bg-card/80 p-3 backdrop-blur-md border border-border">
                   <div className="flex items-center gap-2">
                     <button
@@ -913,10 +878,8 @@ const Lightbox3DModal = ({
                 </div>
               </div>
 
-              {/* Right Panel: Photo Details & Filter Play Controls */}
               <div className="flex flex-col justify-between border-t border-border bg-card/40 p-6 lg:col-span-4 lg:border-t-0 lg:border-l">
                 <div className="space-y-6 overflow-y-auto pr-1">
-                  {/* Description */}
                   <div>
                     <h4 className="font-mono text-xs uppercase tracking-wider text-accent mb-1">Architectural & Print Note</h4>
                     <p className="text-sm leading-relaxed text-muted-foreground">
@@ -924,7 +887,6 @@ const Lightbox3DModal = ({
                     </p>
                   </div>
 
-                  {/* Filter Play Selector */}
                   <div>
                     <div className="mb-3 flex items-center justify-between">
                       <h4 className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-foreground">
@@ -954,14 +916,13 @@ const Lightbox3DModal = ({
                   </div>
                 </div>
 
-                {/* Action Button */}
                 <div className="mt-6 border-t border-border pt-4">
                   <button
                     type="button"
                     onClick={() => setActiveTab("wall")}
                     className="btn-primary w-full flex items-center justify-center gap-2 rounded-[var(--radius-button)] py-3 font-mono text-xs font-semibold uppercase tracking-wider"
                   >
-                    <Frame className="h-4 w-4" /> Visualize on your wall
+                    <Frame className="h-4 w-4" /> Visualize on wall
                   </button>
                 </div>
               </div>
@@ -973,6 +934,11 @@ const Lightbox3DModal = ({
   );
 };
 
+type CategoryInfo = {
+  name: string;
+  count: number;
+};
+
 const Heading = ({
   title,
   label,
@@ -982,7 +948,8 @@ const Heading = ({
   setTiltForce,
   activeCategory,
   setActiveCategory,
-  categories,
+  categoryInfos,
+  totalCount,
   reduce,
   className
 }: {
@@ -994,7 +961,8 @@ const Heading = ({
   setTiltForce: (t: TiltForce) => void;
   activeCategory: string;
   setActiveCategory: (c: string) => void;
-  categories: string[];
+  categoryInfos: CategoryInfo[];
+  totalCount: number;
   reduce: boolean;
   className?: string;
 }) => {
@@ -1037,16 +1005,29 @@ const Heading = ({
           )}
         </div>
 
-        {/* 3D View Mode Switcher Toolbar */}
-        <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-card)] border border-border bg-card/80 p-1.5 backdrop-blur-md">
+        {/* View Mode Switcher Toolbar with Translucent Glass */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
+              viewMode === "grid"
+                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
+            )}
+          >
+            <Grid className="h-3.5 w-3.5" /> 3D Grid View
+          </button>
+
           <button
             type="button"
             onClick={() => setViewMode("track")}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-all",
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
               viewMode === "track"
-                ? "bg-accent text-accent-foreground font-semibold shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
             )}
           >
             <Compass className="h-3.5 w-3.5" /> 3D Track View
@@ -1056,47 +1037,51 @@ const Heading = ({
             type="button"
             onClick={() => setViewMode("orbit")}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-all",
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
               viewMode === "orbit"
-                ? "bg-accent text-accent-foreground font-semibold shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
             )}
           >
             <Rotate3d className="h-3.5 w-3.5" /> 3D Orbit Stage
           </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode("grid")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-all",
-              viewMode === "grid"
-                ? "bg-accent text-accent-foreground font-semibold shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Grid className="h-3.5 w-3.5" /> 3D Grid
-          </button>
         </div>
       </div>
 
-      {/* Filter Tabs & Mouse 3D Force Selector */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border pt-4">
-        {/* Category Filters */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {categories.map((cat) => (
+      {/* Navigable Liquid Glass Subsection Filter Pills */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/80 pt-4">
+        {/* Subsection Pills */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-2 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
+          {/* All Pill */}
+          <button
+            type="button"
+            onClick={() => setActiveCategory("All")}
+            className={cn(
+              "rounded-xl px-3.5 py-1.5 font-mono text-xs transition-all flex items-center gap-1.5",
+              activeCategory === "All"
+                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
+            )}
+          >
+            <span>All</span>
+            <span className="text-[11px] opacity-80">({totalCount})</span>
+          </button>
+
+          {/* Group Pills in Order */}
+          {categoryInfos.map((cat) => (
             <button
-              key={cat}
+              key={cat.name}
               type="button"
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => setActiveCategory(cat.name)}
               className={cn(
-                "rounded-full border px-3 py-1 font-mono text-xs transition-all",
-                activeCategory === cat
-                  ? "border-accent bg-accent/15 text-foreground font-medium"
-                  : "border-border/60 text-muted-foreground hover:border-border hover:text-foreground"
+                "rounded-xl px-3.5 py-1.5 font-mono text-xs transition-all flex items-center gap-1.5",
+                activeCategory === cat.name
+                  ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
+                  : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
               )}
             >
-              {cat}
+              <span>{cat.name}</span>
+              <span className="text-[11px] opacity-80">({cat.count})</span>
             </button>
           ))}
         </div>
@@ -1124,7 +1109,7 @@ const Heading = ({
 };
 
 const GalleryArchTrack = ({
-  title = "Selected Works.",
+  title = "Selected Works",
   label = "( ©2026 Jack Davis )",
   items = DEFAULT_ITEMS,
   ariaLabel,
@@ -1135,10 +1120,12 @@ const GalleryArchTrack = ({
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   const drift = useTransform(scrollYProgress, (p) => `${-SHIFT + clamp01(p) * 2 * SHIFT}%`);
 
-  const [viewMode, setViewMode] = useState<ViewMode>("track");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [tiltForce, setTiltForce] = useState<TiltForce>("dynamic");
   const [activeCategory, setActiveCategory] = useState<string>("All");
-  
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const pageSize = 12;
+
   // Inspection / Wall visualization state
   const [inspectedItem, setInspectedItem] = useState<Project | null>(null);
   const [modalTab, setModalTab] = useState<"wall" | "3d">("wall");
@@ -1153,13 +1140,48 @@ const GalleryArchTrack = ({
     setInspectedItem(item);
   };
 
-  // Extract categories
-  const categories = ["All", ...Array.from(new Set(items.map((i) => i.category).filter(Boolean))) as string[]];
+  // Define the 9 distinct groups in exact requested order
+  const ORDERED_GROUPS = [
+    "Astrophotography",
+    "Architecture",
+    "Landscape",
+    "Portrait",
+    "Aerial",
+    "Nature & Wildlife",
+    "People",
+    "Weddings",
+    "Food"
+  ];
 
-  // Filter items
+  // Calculate counts per group
+  const categoryInfos: CategoryInfo[] = ORDERED_GROUPS.map((groupName) => {
+    const count = items.filter((i) => i.category === groupName).length;
+    return { name: groupName, count };
+  }).filter((c) => c.count > 0);
+
+  // Filter items based on active category
   const filteredItems = activeCategory === "All"
     ? items
     : items.filter((i) => i.category === activeCategory);
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredItems.length / pageSize) || 1;
+  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+      const sectionEl = document.getElementById("gallery");
+      if (sectionEl) {
+        sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
   const track = filteredItems.map((item, index) => (
     <Card3D
@@ -1188,14 +1210,100 @@ const GalleryArchTrack = ({
           tiltForce={tiltForce}
           setTiltForce={setTiltForce}
           activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          categories={categories}
+          setActiveCategory={handleCategoryChange}
+          categoryInfos={categoryInfos}
+          totalCount={items.length}
           reduce={reduce}
           className="mb-8"
         />
       </div>
 
-      {/* Main View Port Modes */}
+      {/* Viewport Modes */}
+      {viewMode === "grid" && (
+        <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
+          {/* Grid Layout - 12 items per page */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {paginatedItems.map((item, idx) => (
+              <Card3D
+                key={item.title + idx}
+                item={item}
+                index={(currentPage - 1) * pageSize + idx}
+                tiltForce={tiltForce}
+                onInspect={handleOpenInspect}
+                onVisualizeWall={handleOpenVisualizeWall}
+              />
+            ))}
+          </div>
+
+          {/* Liquid Glass Pagination Bar */}
+          {totalPages > 1 && (
+            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-between rounded-2xl border border-white/15 bg-[#121215]/80 p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)] text-white font-mono text-xs">
+              <div className="text-zinc-300 font-medium">
+                Showing <strong className="text-white">{(currentPage - 1) * pageSize + 1}</strong>–<strong className="text-white">{Math.min(currentPage * pageSize, filteredItems.length)}</strong> of <strong className="text-white">{filteredItems.length}</strong> photos
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className={cn(
+                    "flex items-center gap-1 rounded-xl px-3.5 py-2 transition-all border",
+                    currentPage === 1
+                      ? "opacity-40 cursor-not-allowed border-transparent text-zinc-500"
+                      : "border-white/15 bg-white/10 hover:bg-white/20 text-white shadow-md hover:border-white/30"
+                  )}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span>Previous</span>
+                </button>
+
+                <div className="flex items-center gap-1 px-2">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+                    .map((p, idx, arr) => {
+                      const prev = arr[idx - 1];
+                      const showEllipsis = prev && p - prev > 1;
+                      return (
+                        <Fragment key={p}>
+                          {showEllipsis && <span className="px-1 text-zinc-500">…</span>}
+                          <button
+                            type="button"
+                            onClick={() => handlePageChange(p)}
+                            className={cn(
+                              "h-8 w-8 rounded-lg transition-all flex items-center justify-center font-bold",
+                              currentPage === p
+                                ? "bg-white text-zinc-950 shadow-lg scale-105"
+                                : "text-zinc-300 hover:text-white hover:bg-white/10"
+                            )}
+                          >
+                            {p}
+                          </button>
+                        </Fragment>
+                      );
+                    })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className={cn(
+                    "flex items-center gap-1 rounded-xl px-3.5 py-2 transition-all border",
+                    currentPage === totalPages
+                      ? "opacity-40 cursor-not-allowed border-transparent text-zinc-500"
+                      : "border-white/15 bg-white/10 hover:bg-white/20 text-white shadow-md hover:border-white/30"
+                  )}
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {viewMode === "track" && (
         <div ref={trackRef}>
           <HorizontalScrollSection
@@ -1212,24 +1320,6 @@ const GalleryArchTrack = ({
           items={filteredItems}
           onVisualizeWall={handleOpenVisualizeWall}
         />
-      )}
-
-      {viewMode === "grid" && (
-        <div className="mx-auto w-[var(--container)] px-0">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2">
-            {filteredItems.map((item, idx) => (
-              <div key={item.title + idx} className="flex justify-center">
-                <Card3D
-                  item={item}
-                  index={idx}
-                  tiltForce={tiltForce}
-                  onInspect={handleOpenInspect}
-                  onVisualizeWall={handleOpenVisualizeWall}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
       )}
 
       {/* 3D Playground & Wall Stager Lightbox Modal */}
