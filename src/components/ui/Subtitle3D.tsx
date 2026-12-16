@@ -17,12 +17,9 @@ export const Subtitle3D: React.FC<Subtitle3DProps> = ({ text, className }) => {
     <div className="relative pointer-events-auto my-2 py-1 px-4 inline-block select-none">
       <p
         className={cn(
-          "text-balance italic font-normal text-[length:var(--text-h3)] md:text-[length:var(--text-h2)] tracking-[0.06em] text-foreground/90 transition-colors duration-300 drop-shadow-sm",
+          "text-balance not-italic text-[length:var(--text-h3)] md:text-[length:var(--text-h2)] tracking-[var(--heading-tracking)] text-foreground/90 [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] transition-colors duration-300 drop-shadow-sm",
           className
         )}
-        style={{
-          fontFamily: '"Bodoni Moda", "Cormorant Garamond", Georgia, serif',
-        }}
       >
         {cleanText}
       </p>
