@@ -22,7 +22,10 @@ import {
   Maximize2,
   Check,
   Layers,
-  Palette
+  Palette,
+  Trash2,
+  ExternalLink,
+  RotateCcw
 } from "lucide-react";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
@@ -202,15 +205,19 @@ const Card3D = ({
   index,
   drift,
   tiltForce = "dynamic",
+  cullMode = false,
   onInspect,
-  onVisualizeWall
+  onVisualizeWall,
+  onDelete
 }: {
   item: Project;
   index: number;
   drift?: MotionValue<string>;
   tiltForce?: TiltForce;
+  cullMode?: boolean;
   onInspect: (item: Project) => void;
   onVisualizeWall: (item: Project) => void;
+  onDelete?: (item: Project) => void;
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
@@ -244,7 +251,10 @@ const Card3D = ({
       className="group relative w-full cursor-pointer select-none [perspective:1200px]"
     >
       <div
-        className="relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-card/85 p-4 backdrop-blur-md transition-all duration-300 ease-out group-hover:border-accent/60 group-hover:shadow-2xl group-hover:shadow-accent/15"
+        className={cn(
+          "relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border bg-card/85 p-4 backdrop-blur-md transition-all duration-300 ease-out group-hover:shadow-2xl",
+          cullMode ? "border-destructive/60 group-hover:border-destructive shadow-destructive/10" : "border-border group-hover:border-accent/60 group-hover:shadow-accent/15"
+        )}
         style={{
           transformStyle: "preserve-3d",
           transform: tilt.isHovered
@@ -261,6 +271,27 @@ const Card3D = ({
           <span className="font-mono text-xs font-medium text-accent">
             {pad(index + 1)} // {item.category ?? "Gallery"}
           </span>
+
+          {onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(item);
+              }}
+              title="Delete photo"
+              aria-label={`Delete ${item.title}`}
+              className={cn(
+                "flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] transition-all",
+                cullMode
+                  ? "bg-destructive text-destructive-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground hover:bg-destructive hover:text-white"
+              )}
+            >
+              <Trash2 className="h-3 w-3" />
+              <span>{cullMode ? "Delete" : ""}</span>
+            </button>
+          )}
         </div>
 
         {/* Photo Container - preserves original aspect ratio cleanly */}
@@ -281,6 +312,27 @@ const Card3D = ({
             }}
             className="h-full w-full object-contain transition-transform duration-500 will-change-transform"
           />
+
+          {/* Quick Delete Overlay Button on top right */}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(item);
+              }}
+              title="Delete / Cull photo"
+              aria-label={`Delete ${item.title}`}
+              className={cn(
+                "absolute top-2.5 right-2.5 z-30 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200",
+                cullMode
+                  ? "bg-destructive text-destructive-foreground border-destructive shadow-lg scale-110"
+                  : "bg-black/70 text-zinc-300 border-white/20 opacity-0 group-hover:opacity-100 hover:bg-destructive hover:text-white hover:border-destructive"
+              )}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
 
           {/* Glare overlay */}
           <div
@@ -344,10 +396,12 @@ const Card3D = ({
 // Interactive 3D Orbit Ring Stage view mode
 const Orbit3DStage = ({
   items,
-  onVisualizeWall
+  onVisualizeWall,
+  onDelete
 }: {
   items: Project[];
   onVisualizeWall: (item: Project) => void;
+  onDelete?: (item: Project) => void;
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [rotY, setRotY] = useState(0);
@@ -433,6 +487,20 @@ const Orbit3DStage = ({
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/60 flex items-center justify-center">
                   <Media src={item.imageSrc} alt={item.imageAlt ?? item.title} className="h-full w-full object-contain" />
+                  {onDelete && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(item);
+                      }}
+                      title="Delete / Cull photo"
+                      aria-label={`Delete ${item.title}`}
+                      className="absolute top-2.5 right-2.5 z-30 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/70 text-zinc-300 backdrop-blur-md transition-all hover:bg-destructive hover:text-white hover:border-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-70" />
                   <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-2 text-white">
                     <span className="font-mono text-xs uppercase text-accent font-semibold">{item.category}</span>
@@ -487,11 +555,13 @@ const Orbit3DStage = ({
 const Lightbox3DModal = ({
   item,
   initialTab = "wall",
-  onClose
+  onClose,
+  onDelete
 }: {
   item: Project;
   initialTab?: "wall" | "3d";
   onClose: () => void;
+  onDelete?: (item: Project) => void;
 }) => {
   const [activeTab, setActiveTab] = useState<"wall" | "3d">(initialTab);
   
@@ -609,6 +679,21 @@ const Lightbox3DModal = ({
                   <Rotate3d className="h-3.5 w-3.5" /> 3D Orbit & FX
                 </button>
               </div>
+
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDelete(item);
+                    onClose();
+                  }}
+                  className="flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3.5 py-1.5 font-mono text-xs font-semibold text-destructive transition-all hover:bg-destructive hover:text-white shadow-sm"
+                  title="Cull / Delete photo from gallery"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Delete Photo</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -950,6 +1035,10 @@ const Heading = ({
   setActiveCategory,
   categoryInfos,
   totalCount,
+  cullMode,
+  setCullMode,
+  deletedCount,
+  onRestoreAll,
   reduce,
   className
 }: {
@@ -963,6 +1052,10 @@ const Heading = ({
   setActiveCategory: (c: string) => void;
   categoryInfos: CategoryInfo[];
   totalCount: number;
+  cullMode: boolean;
+  setCullMode: (c: boolean) => void;
+  deletedCount: number;
+  onRestoreAll: () => void;
   reduce: boolean;
   className?: string;
 }) => {
@@ -1005,7 +1098,7 @@ const Heading = ({
           )}
         </div>
 
-        {/* View Mode Switcher Toolbar with Translucent Glass */}
+        {/* Switcher & Management Toolbar */}
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
           <button
             type="button"
@@ -1045,8 +1138,70 @@ const Heading = ({
           >
             <Rotate3d className="h-3.5 w-3.5" /> 3D Orbit Stage
           </button>
+
+          {/* Cull / Delete Mode Toggle */}
+          <button
+            type="button"
+            onClick={() => setCullMode(!cullMode)}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
+              cullMode
+                ? "bg-destructive text-destructive-foreground border-destructive font-semibold shadow-lg animate-pulse"
+                : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
+            )}
+            title="Toggle cull/delete photo mode"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{cullMode ? "Cull Mode Active" : "Cull / Delete Mode"}</span>
+          </button>
+
+          {/* External Gallery Manager Link */}
+          <a
+            href="https://manager.webild.com/gallery"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-all hover:bg-white/20 hover:border-white/30 shadow-md"
+            title="Open external gallery manager portal"
+          >
+            <ExternalLink className="h-3.5 w-3.5 text-accent" />
+            <span>External Manager</span>
+          </a>
         </div>
       </div>
+
+      {/* Cull Mode Notification / Info Banner */}
+      {cullMode && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 px-4 font-mono text-xs text-foreground backdrop-blur-md">
+          <div className="flex items-center gap-2">
+            <Trash2 className="h-4 w-4 text-destructive shrink-0" />
+            <span>
+              <strong>Cull / Delete Mode active:</strong> Click the delete icon on any photo card or inspect modal to remove it from your gallery view.
+            </span>
+          </div>
+          {deletedCount > 0 && (
+            <button
+              type="button"
+              onClick={onRestoreAll}
+              className="flex items-center gap-1.5 rounded-xl border border-destructive/40 bg-destructive/20 px-3 py-1 font-mono text-xs font-semibold text-foreground hover:bg-destructive hover:text-white transition-all shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Restore {deletedCount} Culled {deletedCount === 1 ? "Photo" : "Photos"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {!cullMode && deletedCount > 0 && (
+        <div className="flex items-center justify-between rounded-2xl border border-white/15 bg-[#121215]/80 p-2.5 px-4 font-mono text-xs text-zinc-300 backdrop-blur-xl">
+          <span>{deletedCount} photo{deletedCount === 1 ? "" : "s"} culled from view.</span>
+          <button
+            type="button"
+            onClick={onRestoreAll}
+            className="flex items-center gap-1.5 text-accent hover:underline font-semibold"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Restore All Culled Photos
+          </button>
+        </div>
+      )}
 
       {/* Navigable Liquid Glass Subsection Filter Pills */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/80 pt-4">
@@ -1126,6 +1281,18 @@ const GalleryArchTrack = ({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 12;
 
+  // Cull / Delete state
+  const [deletedSrcs, setDeletedSrcs] = useState<string[]>([]);
+  const [cullMode, setCullMode] = useState<boolean>(false);
+
+  const handleDeletePhoto = (item: Project) => {
+    setDeletedSrcs((prev) => [...prev, item.imageSrc]);
+  };
+
+  const handleRestoreAll = () => {
+    setDeletedSrcs([]);
+  };
+
   // Inspection / Wall visualization state
   const [inspectedItem, setInspectedItem] = useState<Project | null>(null);
   const [modalTab, setModalTab] = useState<"wall" | "3d">("wall");
@@ -1153,16 +1320,19 @@ const GalleryArchTrack = ({
     "Food"
   ];
 
+  // Active non-deleted items
+  const activeItems = items.filter((i) => !deletedSrcs.includes(i.imageSrc));
+
   // Calculate counts per group
   const categoryInfos: CategoryInfo[] = ORDERED_GROUPS.map((groupName) => {
-    const count = items.filter((i) => i.category === groupName).length;
+    const count = activeItems.filter((i) => i.category === groupName).length;
     return { name: groupName, count };
   }).filter((c) => c.count > 0);
 
   // Filter items based on active category
   const filteredItems = activeCategory === "All"
-    ? items
-    : items.filter((i) => i.category === activeCategory);
+    ? activeItems
+    : activeItems.filter((i) => i.category === activeCategory);
 
   // Calculate pagination
   const totalPages = Math.ceil(filteredItems.length / pageSize) || 1;
@@ -1190,8 +1360,10 @@ const GalleryArchTrack = ({
       index={index}
       drift={reduce ? undefined : drift}
       tiltForce={tiltForce}
+      cullMode={cullMode}
       onInspect={handleOpenInspect}
       onVisualizeWall={handleOpenVisualizeWall}
+      onDelete={handleDeletePhoto}
     />
   ));
 
@@ -1212,7 +1384,11 @@ const GalleryArchTrack = ({
           activeCategory={activeCategory}
           setActiveCategory={handleCategoryChange}
           categoryInfos={categoryInfos}
-          totalCount={items.length}
+          totalCount={activeItems.length}
+          cullMode={cullMode}
+          setCullMode={setCullMode}
+          deletedCount={deletedSrcs.length}
+          onRestoreAll={handleRestoreAll}
           reduce={reduce}
           className="mb-8"
         />
@@ -1229,8 +1405,10 @@ const GalleryArchTrack = ({
                 item={item}
                 index={(currentPage - 1) * pageSize + idx}
                 tiltForce={tiltForce}
+                cullMode={cullMode}
                 onInspect={handleOpenInspect}
                 onVisualizeWall={handleOpenVisualizeWall}
+                onDelete={handleDeletePhoto}
               />
             ))}
           </div>
@@ -1319,6 +1497,7 @@ const GalleryArchTrack = ({
         <Orbit3DStage
           items={filteredItems}
           onVisualizeWall={handleOpenVisualizeWall}
+          onDelete={handleDeletePhoto}
         />
       )}
 
@@ -1328,6 +1507,7 @@ const GalleryArchTrack = ({
           item={inspectedItem}
           initialTab={modalTab}
           onClose={() => setInspectedItem(null)}
+          onDelete={handleDeletePhoto}
         />
       )}
     </section>
