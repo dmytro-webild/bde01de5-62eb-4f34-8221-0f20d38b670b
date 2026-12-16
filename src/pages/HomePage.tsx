@@ -1,7 +1,6 @@
 import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import GalleryArchTrack from "@/components/sections/gallery/GalleryArchTrack";
 import AboutMeSection from "@/components/sections/about/AboutMeSection";
-import TestimonialStackPortraits from "@/components/sections/testimonial/TestimonialStackPortraits";
 import FaqBlurAccordion from "@/components/sections/faq/FaqBlurAccordion";
 import ContactArchWindow from "@/components/sections/contact/ContactArchWindow";
 import LoaderArchRise from "@/components/loaders/LoaderArchRise";
@@ -41,42 +40,6 @@ export default function HomePage() {
 
       <div id="about" data-webild-section="AboutMeSection" data-webild-section-id="AboutMeSection-1" data-section="about">
         <AboutMeSection />
-      </div>
-
-      <div id="testimonial" data-webild-section="TestimonialStackPortraits" data-webild-section-id="TestimonialStackPortraits-1" data-section="testimonial">
-        <TestimonialStackPortraits
-          label="What Clients Say"
-          items={[
-            {
-              quote: "Jack captured our new timber pavilion with incredible depth and precision. The natural light control and sharp architectural framing were phenomenal.",
-              name: "Kevin Kelly",
-              role: "Architectural Client",
-              imageSrc: "https://img.b2bpic.net/free-photo/business-concept-portrait-handsome-handsome-business-man-suit-smiling-siting-work-office-with-serious-depressed-expression-isolated-white-background-copy-space_1258-103935.jpg",
-              imageAlt: "Business Concept Portrait handsome handsome business man in suit smiling and siting in work office with serious and depressed expression Isolated White Background Copy Space"
-            },
-            {
-              quote: "The monochrome landscape print I ordered arrived perfectly packaged. The gallery-grade archival paper brings out every subtle gradient of the misty peaks.",
-              name: "Leah Graham",
-              role: "Fine Art Print Collector",
-              imageSrc: "https://img.b2bpic.net/free-photo/beautiful-woman-cafe_273609-12701.jpg",
-              imageAlt: "Beautiful woman at a cafe"
-            },
-            {
-              quote: "Jack made our outdoor family portrait session effortless. His relaxed direction yielded authentic, timeless photographs we will cherish forever.",
-              name: "Callum Patel",
-              role: "Portrait Client",
-              imageSrc: "https://img.b2bpic.net/free-photo/portrait-handsome-smiling-model-sexy-stylish-man-dressed-checkered-shirt-jeans-fashion-hipster-male-posing-near-blue-studio-isolated_158538-25027.jpg",
-              imageAlt: "Portrait of handsome smiling model Sexy stylish man dressed in checkered shirt and jeans Fashion hipster male posing near blue in studio Isolated"
-            },
-            {
-              quote: "Working with Jack on our boutique hotel showcase was seamless. His gallery aesthetic and eye for clean shadows elevated our entire brand launch.",
-              name: "Jessica Henderson",
-              role: "Commercial Client",
-              imageSrc: "https://img.b2bpic.net/free-photo/positive-smiling-woman-with-collected-hair-wearing-white-shirt_291650-656.jpg",
-              imageAlt: "Positive smiling woman with collected hair wearing white shirt"
-            }
-          ]}
-        />
       </div>
 
       <div id="faq" data-webild-section="FaqBlurAccordion" data-webild-section-id="FaqBlurAccordion-1" data-section="faq">

@@ -23,10 +23,6 @@ export default function Layout() {
               href: "/#contact-arch-window"
             },
             {
-              name: "Reviews",
-              href: "/#testimonial"
-            },
-            {
               name: "FAQ",
               href: "/#faq"
             },
