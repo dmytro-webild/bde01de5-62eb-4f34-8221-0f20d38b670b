@@ -196,17 +196,13 @@ export const LiquidGlassCarousel = ({
     const mount = canvasRef.current;
     if (!wrapper || !mount || !items.length) return;
 
-    const sideRoom = 0.25;
-    const panelHeight = 0.38;
-    const panelGap = 40;
-    const lensWidth = 1;
-    const lensHeight = 0.6;
+    const sideRoom = 0.35;
+    const lensWidth = 1.1;
+    const lensHeight = 0.85;
     const lensRotation = 90;
-    const lensWidthNarrow = 1;
-    const lensHeightNarrow = 0.7;
+    const lensWidthNarrow = 1.15;
+    const lensHeightNarrow = 0.85;
     const lensRotationNarrow = 90;
-    const textureDetail = 1.5;
-    const panelWidthMax = 0.78;
     const narrowBreakpoint = 768;
     const repeats = 4;
     const ease = 0.09;
@@ -229,7 +225,6 @@ export const LiquidGlassCarousel = ({
       let W = Math.max(1, mount.clientWidth);
       let H = Math.max(1, mount.clientHeight);
       let narrow = W < narrowBreakpoint;
-      let panelH = 0;
       let renderer: THREE.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, canvas: mount });
@@ -248,15 +243,24 @@ export const LiquidGlassCarousel = ({
       loader.setCrossOrigin("anonymous");
       let disposed = false;
 
-      const measurePanel = () => {
-        let widest = 1;
-        for (let i = 0; i < sources.length; i++) widest = Math.max(widest, sources[i].aspect);
-        panelH = Math.min(H * panelHeight, (W * panelWidthMax) / widest);
+      const getItemDimensions = (aspect: number) => {
+        const maxW = narrow ? W * 0.94 : W * 0.90;
+        const maxH = narrow
+          ? Math.min(H - 110, window.innerHeight * 0.70)
+          : Math.min(H - 130, window.innerHeight * 0.75);
+
+        let w = maxH * aspect;
+        let h = maxH;
+        if (w > maxW) {
+          w = maxW;
+          h = w / aspect;
+        }
+        return { w, h };
       };
-      measurePanel();
 
       const fitToPanel = (image: HTMLImageElement) => {
-        const cap = Math.round(panelH * Math.min(window.devicePixelRatio || 1, 2) * textureDetail);
+        const targetH = narrow ? Math.min(H - 110, window.innerHeight * 0.70) : Math.min(H - 130, window.innerHeight * 0.75);
+        const cap = Math.min(2048, Math.round(targetH * Math.min(window.devicePixelRatio || 1, 2) * 1.5));
         const height = image.naturalHeight || image.height;
         const width = image.naturalWidth || image.width;
         if (!height || height <= cap) return image;
@@ -267,7 +271,14 @@ export const LiquidGlassCarousel = ({
         return scaled;
       };
 
-      const slotWidth = (index: number) => sources[index].aspect * panelH + panelGap;
+      const slotWidth = (index: number) => {
+        const aspect = sources[index]?.aspect || 1;
+        const { w } = getItemDimensions(aspect);
+        const gap = narrow
+          ? Math.max(W * 0.12, (W - w) / 2 + 24)
+          : Math.max(W * 0.10, (W - w) / 2 + 32);
+        return w + gap;
+      };
       let offsets: number[] = [];
       let totalWidth = 0;
       const recomputeTotal = () => {
@@ -280,7 +291,7 @@ export const LiquidGlassCarousel = ({
         totalWidth = acc;
       };
       recomputeTotal();
-      const slotCenter = (index: number) => offsets[index] + slotWidth(index) / 2 - panelGap / 2;
+      const slotCenter = (index: number) => offsets[index] + (slotWidth(index) - (narrow ? Math.max(W * 0.12, (W - getItemDimensions(sources[index]?.aspect || 1).w) / 2 + 24) : Math.max(W * 0.10, (W - getItemDimensions(sources[index]?.aspect || 1).w) / 2 + 32))) / 2;
       const centerForIndex = (index: number) => {
         const loop = Math.floor(index / total);
         const s = ((index % total) + total) % total;
@@ -324,7 +335,6 @@ export const LiquidGlassCarousel = ({
             const img = tex.image as HTMLImageElement;
             if (!img.naturalWidth || !img.naturalHeight) return;
             sources[i].aspect = img.naturalWidth / img.naturalHeight;
-            measurePanel();
             tex.image = fitToPanel(img) as HTMLImageElement;
             tex.minFilter = THREE.LinearMipmapLinearFilter;
             tex.magFilter = THREE.LinearFilter;
@@ -415,7 +425,6 @@ export const LiquidGlassCarousel = ({
       const applyLook = () => {
         renderer.setClearColor(toColor(backgroundOf(wrapper), "#0f0f12"), 1);
         const current = sourceIndex(scroll);
-        measurePanel();
         recomputeTotal();
         scroll = centerForIndex(current);
         target = scroll;
@@ -446,9 +455,10 @@ export const LiquidGlassCarousel = ({
             p.mesh.visible = false;
             return;
           }
-          const shrink = 1 - 0.25 * scrollEnergy;
-          const h = panelH * shrink;
-          const w = src.aspect * panelH * shrink;
+          const shrink = 1 - 0.18 * scrollEnergy;
+          const dim = getItemDimensions(src.aspect);
+          const h = dim.h * shrink;
+          const w = dim.w * shrink;
           if (src.tex && !p.bound) {
             p.mat.map = src.tex;
             p.mat.color.set(0xffffff);
@@ -729,7 +739,10 @@ export const LiquidGlassCarousel = ({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative flex h-[65vh] min-h-[500px] w-full items-center justify-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-[#0b0c10] text-foreground shadow-2xl", className)}
+      className={cn(
+        "relative flex h-[82svh] min-h-[540px] md:h-[86vh] md:min-h-[640px] w-full items-center justify-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-[#0b0c10] text-foreground shadow-2xl",
+        className
+      )}
     >
       <canvas
         ref={canvasRef}
@@ -745,7 +758,7 @@ export const LiquidGlassCarousel = ({
         {items.map((item, i) => {
           const body = (
             <>
-              <img src={item.image} alt={item.alt ?? item.title} crossOrigin="anonymous" draggable={false} className="block h-[35svh] w-auto object-cover rounded-[var(--radius-image)]" />
+              <img src={item.image} alt={item.alt ?? item.title} crossOrigin="anonymous" draggable={false} className="block max-h-[70svh] w-auto max-w-[94vw] object-contain rounded-[var(--radius-image)]" />
               <div className="mt-3">
                 <p className="text-base font-[family-name:var(--font-heading)] leading-tight">{item.title}</p>
                 {(item.subtitle || item.category) && <p className="font-mono text-xs uppercase text-accent mt-0.5">{item.subtitle ?? item.category}</p>}
@@ -780,54 +793,54 @@ export const LiquidGlassCarousel = ({
       {canvasOn && current && (
         <>
           {/* Glass Lens Hint Badge */}
-          <div className="pointer-events-none absolute left-6 top-6 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 backdrop-blur-xl">
+          <div className="pointer-events-none absolute left-3 top-3 sm:left-6 sm:top-5 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-xl">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-            <span className="font-mono text-xs font-semibold tracking-wide text-white">
-              Liquid Glass Lens // Drag to Bend & Scroll
+            <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-wide text-white">
+              Liquid Glass Lens // Drag to Scroll
             </span>
           </div>
 
           {/* Active Title Caption */}
-          <div ref={captionRef} aria-live="polite" className="pointer-events-none absolute left-1/2 top-[10%] z-20 -translate-x-1/2 px-4 text-center">
+          <div ref={captionRef} aria-live="polite" className="pointer-events-none absolute left-1/2 top-3 sm:top-5 z-20 -translate-x-1/2 px-4 text-center max-w-[90vw]">
             {(current.subtitle || current.category) && (
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-accent mb-1 inline-block">
+              <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-accent mb-0.5 inline-block">
                 {current.subtitle ?? current.category}
               </span>
             )}
-            <h3 className="font-[family-name:var(--font-heading)] text-xl sm:text-2xl md:text-3xl font-medium tracking-tight text-white drop-shadow-md">
+            <h3 className="font-[family-name:var(--font-heading)] text-lg sm:text-2xl md:text-3xl font-medium tracking-tight text-white drop-shadow-md truncate">
               {current.title}
             </h3>
           </div>
 
           {/* Controls Bar at bottom */}
-          <div className="absolute bottom-[6%] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-black/60 px-4 py-2 backdrop-blur-xl shadow-2xl">
+          <div className="absolute bottom-3 sm:bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-black/60 px-3.5 py-1.5 sm:px-4 sm:py-2 backdrop-blur-xl shadow-2xl">
             <button
               type="button"
               aria-label="Previous photo"
               onClick={() => goRef.current(-1)}
-              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
+              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-1.5 sm:p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
-            <p className="min-w-[4em] text-center font-mono text-xs font-bold tabular-nums text-white">
+            <p className="min-w-[4em] text-center font-mono text-[11px] sm:text-xs font-bold tabular-nums text-white">
               {`${String(active + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`}
             </p>
             <button
               type="button"
               aria-label="Next photo"
               onClick={() => goRef.current(1)}
-              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
+              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-1.5 sm:p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
             {onInspect && (
               <button
                 type="button"
                 onClick={() => onInspect(current)}
-                className="ml-2 flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-accent-foreground transition-all hover:scale-105"
+                className="ml-1 sm:ml-2 flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-accent-foreground transition-all hover:scale-105"
               >
                 <Frame className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Visualize</span>
+                <span className="hidden sm:inline">Inspect</span>
               </button>
             )}
           </div>
