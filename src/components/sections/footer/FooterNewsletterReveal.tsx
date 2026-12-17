@@ -71,7 +71,7 @@ const FooterNewsletterReveal = ({
   const shown = { opacity: 1, y: 0 };
 
   return (
-    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative overflow-hidden bg-card text-card-foreground", className)}>
+    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative bg-card text-card-foreground pb-8 sm:pb-12", className)}>
       <div className="mx-auto flex w-[var(--container)] flex-col pt-[clamp(2rem,4vw,3rem)]">
         <div className="flex items-start justify-between gap-6">
           {logoSrc ? (
@@ -147,7 +147,7 @@ const FooterNewsletterReveal = ({
           </div>
         </div>
 
-        <div className="mt-[clamp(4rem,9vw,8rem)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="mt-[clamp(3rem,6vw,5rem)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           {links.length > 0 && (
             <nav aria-label="Footer">
               <ul className="flex flex-wrap gap-x-8 gap-y-2 text-[length:var(--text-body)]">
@@ -164,16 +164,16 @@ const FooterNewsletterReveal = ({
           <p className="text-[length:var(--text-small)] text-muted-foreground">{copyright ?? `© ${new Date().getFullYear()} ${brand}`}</p>
         </div>
 
-        <div className="@container mt-[clamp(1.5rem,3vw,2.5rem)] w-full">
+        <div className="@container mt-[clamp(0.5rem,1.5vw,1rem)] w-full pb-4">
           <div
             aria-hidden="true"
             style={{ fontSize: `calc(100cqw / ${Math.max(3, letters.length * 0.62).toFixed(2)})` }}
-            className="whitespace-nowrap pb-[0.04em] text-center leading-[0.82] tracking-[-0.05em] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)]"
+            className="whitespace-nowrap pb-6 sm:pb-8 text-center leading-[0.96] tracking-[-0.04em] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)]"
           >
             {letters.map((letter, i) => (
               <motion.div
                 key={i}
-                initial={reduce ? false : { opacity: 0, y: "0.25em" }}
+                initial={reduce ? false : { opacity: 0, y: "0.2em" }}
                 whileInView={shown}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: kit.slow, ease: kit.ease, delay: i * 0.05 }}

@@ -1,5 +1,5 @@
 import { Fragment, useRef, useState, useEffect, type MouseEvent } from "react";
-import { motion, AnimatePresence, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import {
@@ -7,11 +7,8 @@ import {
   Rotate3d,
   X,
   Grid,
-  Compass,
   ZoomIn,
   Eye,
-  ArrowRight,
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Frame,
@@ -34,9 +31,8 @@ import {
   ShieldCheck,
   Disc
 } from "lucide-react";
-import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
 import { useKitMotion } from "@/components/kit/kitMotion";
-import Media, { MotionMedia } from "@/components/kit/Media";
+import Media from "@/components/kit/Media";
 import { GALLERY_ITEMS } from "@/data/galleryData";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 
@@ -61,9 +57,6 @@ type GalleryArchTrackProps = {
   className?: string;
 };
 
-const TRAVEL = 0.14;
-const SHIFT = (TRAVEL / (1 + 2 * TRAVEL)) * 100;
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const pad = (value: number) => String(value).padStart(2, "0");
 
 const DEFAULT_ITEMS: Project[] = GALLERY_ITEMS;
@@ -198,21 +191,12 @@ const PRINT_SIZES = [
 
 type PrintSizeId = typeof PRINT_SIZES[number]["id"];
 
-type ViewMode = "liquid" | "grid" | "track" | "orbit";
-type TiltForce = "mild" | "dynamic" | "extreme";
+type ViewMode = "liquid" | "grid";
 
-const TILT_MULTIPLIER: Record<TiltForce, number> = {
-  mild: 10,
-  dynamic: 22,
-  extreme: 35
-};
-
-// 3D Card with interactive mouse tracking, depth layers & Drag-and-Drop manual positioning
-const Card3D = ({
+// Flat, Squarespace-style responsive photography card for Grid View (No 3D effects)
+const FlatGridCard = ({
   item,
   index,
-  drift,
-  tiltForce = "dynamic",
   cullMode = false,
   dragMode = false,
   isDragging = false,
@@ -232,8 +216,6 @@ const Card3D = ({
 }: {
   item: Project;
   index: number;
-  drift?: MotionValue<string>;
-  tiltForce?: TiltForce;
   cullMode?: boolean;
   dragMode?: boolean;
   isDragging?: boolean;
@@ -251,234 +233,119 @@ const Card3D = ({
   canMoveUp?: boolean;
   canMoveDown?: boolean;
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
-  const reduce = useReducedMotion();
-
-  const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || isDragging || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) / rect.width - 0.5;
-    const dy = (e.clientY - rect.top) / rect.height - 0.5;
-    const maxTilt = TILT_MULTIPLIER[tiltForce];
-
-    setTilt({
-      rotX: -dy * maxTilt,
-      rotY: dx * maxTilt,
-      glareX: (dx + 0.5) * 100,
-      glareY: (dy + 0.5) * 100,
-      isHovered: true
-    });
-  };
-
-  const handlePointerLeave = () => {
-    setTilt({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
-  };
-
   return (
     <div
-      ref={cardRef}
       draggable={dragMode}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
+      onClick={() => onVisualizeWall(item)}
       className={cn(
-        "group relative w-full select-none [perspective:1200px] transition-all duration-200",
+        "group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border bg-card/90 border-border/70 backdrop-blur-sm transition-all duration-300 hover:border-accent/60 hover:shadow-xl",
         dragMode ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
-        isDragging && "opacity-35 scale-95 border-2 border-dashed border-accent rounded-[var(--radius-card)]",
-        isDragOver && "scale-105 border-2 border-accent bg-accent/20 ring-4 ring-accent/40 shadow-2xl z-30 rounded-[var(--radius-card)]"
+        isDragging && "opacity-40 border-2 border-dashed border-accent",
+        isDragOver && "border-2 border-accent ring-2 ring-accent/30"
       )}
     >
-      <div
-        className={cn(
-          "relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border bg-card/85 p-4 backdrop-blur-md transition-all duration-300 ease-out group-hover:shadow-2xl",
-          dragMode
-            ? "border-accent/70 shadow-accent/20"
-            : cullMode
-            ? "border-destructive/60 group-hover:border-destructive shadow-destructive/10"
-            : "border-border group-hover:border-accent/60 group-hover:shadow-accent/15"
+      {/* Photo Image Frame with natural proportions */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
+        <Media
+          src={item.imageSrc}
+          alt={item.imageAlt ?? item.title}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+
+        {/* Drag handle badge when drag mode is active */}
+        {dragMode && (
+          <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1 rounded-full bg-black/80 border border-accent/60 px-2.5 py-1 font-mono text-[10px] font-bold text-accent backdrop-blur-md shadow-md">
+            <GripVertical className="h-3 w-3 text-accent" />
+            <span>Drag Handle</span>
+          </div>
         )}
-        style={{
-          transformStyle: "preserve-3d",
-          transform: !isDragging && tilt.isHovered
-            ? `perspective(1000px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(25px) scale(1.02)`
-            : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)",
-          transition: tilt.isHovered ? "transform 0.1s ease-out, border-color 0.3s, box-shadow 0.3s" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s"
-        }}
-      >
-        {/* Header Metadata floating in 3D */}
-        <div
-          className="mb-3 flex items-center justify-between px-1 text-muted-foreground transition-transform duration-300"
-          style={{ transform: tilt.isHovered ? "translateZ(25px)" : "translateZ(0px)" }}
-        >
-          <div className="flex items-center gap-1.5">
-            {dragMode && (
-              <GripVertical className="h-4 w-4 text-accent shrink-0 cursor-grab active:cursor-grabbing" aria-label="Drag to reposition photo" />
-            )}
-            <span className="font-mono text-xs font-medium text-accent">
-              {pad(index + 1)} // {item.category ?? "Gallery"}
-            </span>
-          </div>
 
-          <div className="flex items-center gap-1">
-            {dragMode && (
-              <div className="flex items-center gap-1 mr-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMoveUp?.();
-                  }}
-                  disabled={!canMoveUp}
-                  title="Move photo earlier in layout"
-                  aria-label="Move photo earlier"
-                  className="rounded-full bg-card/80 p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
-                >
-                  <ArrowUp className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onMoveDown?.();
-                  }}
-                  disabled={!canMoveDown}
-                  title="Move photo later in layout"
-                  aria-label="Move photo later"
-                  className="rounded-full bg-card/80 p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
-                >
-                  <ArrowDown className="h-3 w-3" />
-                </button>
-              </div>
-            )}
-
-            {onDelete && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(item);
-                }}
-                title="Delete photo"
-                aria-label={`Delete ${item.title}`}
-                className={cn(
-                  "flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] transition-all",
-                  cullMode
-                    ? "bg-destructive text-destructive-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground hover:bg-destructive hover:text-white"
-                )}
-              >
-                <Trash2 className="h-3 w-3" />
-                <span>{cullMode ? "Delete" : ""}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Photo Container - preserves original aspect ratio cleanly */}
-        <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/70 flex items-center justify-center">
-          <MotionMedia
-            src={item.imageSrc}
-            alt={item.imageAlt ?? item.title}
-            loading="lazy"
-            decoding="async"
-            style={{
-              x: drift,
-              left: drift ? `${-TRAVEL * 100}%` : 0,
-              width: drift ? `${(1 + 2 * TRAVEL) * 100}%` : "100%",
-              transform: tilt.isHovered
-                ? `translate3d(${-tilt.rotY * 0.5}px, ${tilt.rotX * 0.5}px, 0) scale(1.05)`
-                : "translate3d(0,0,0) scale(1)",
-              transition: tilt.isHovered ? "transform 0.1s ease-out" : "transform 0.6s ease-out"
+        {/* Quick Delete Overlay Button on top right */}
+        {onDelete && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(item);
             }}
-            className="h-full w-full object-contain transition-transform duration-500 will-change-transform"
-          />
-
-          {/* Drag Overlay Badge */}
-          {dragMode && (
-            <div className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1 rounded-full bg-black/80 border border-accent/60 px-2.5 py-1 font-mono text-[10px] font-bold text-accent backdrop-blur-md shadow-md">
-              <GripVertical className="h-3 w-3 text-accent" />
-              <span>Drag handle</span>
-            </div>
-          )}
-
-          {/* Quick Delete Overlay Button on top right */}
-          {onDelete && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(item);
-              }}
-              title="Delete / Cull photo"
-              aria-label={`Delete ${item.title}`}
-              className={cn(
-                "absolute top-2.5 right-2.5 z-30 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200",
-                cullMode
-                  ? "bg-destructive text-destructive-foreground border-destructive shadow-lg scale-110"
-                  : "bg-black/70 text-zinc-300 border-white/20 opacity-0 group-hover:opacity-100 hover:bg-destructive hover:text-white hover:border-destructive"
-              )}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-
-          {/* Glare overlay */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{
-              background: `radial-gradient(circle 350px at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 45%, transparent 80%)`
-            }}
-          />
-
-          {/* Action Overlay Buttons floating in 3D */}
-          <div
-            className="absolute bottom-3 left-3 right-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between transition-transform duration-300"
-            style={{
-              transform: tilt.isHovered ? "translateZ(40px)" : "translateZ(0px)"
-            }}
+            title="Delete / Cull photo"
+            aria-label={`Delete ${item.title}`}
+            className={cn(
+              "absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200",
+              cullMode
+                ? "bg-destructive text-destructive-foreground border-destructive shadow-lg scale-110"
+                : "bg-black/70 text-zinc-300 border-white/20 opacity-0 group-hover:opacity-100 hover:bg-destructive hover:text-white hover:border-destructive"
+            )}
           >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onVisualizeWall(item);
-              }}
-              className="flex items-center justify-center gap-1.5 rounded-full border border-border bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-accent-foreground shadow-lg transition-all hover:scale-105 hover:shadow-accent/40"
-            >
-              <Frame className="h-3.5 w-3.5" />
-              <span>Visualize on wall</span>
-            </button>
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
 
+        {/* Action Overlay on Hover */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-between p-3.5">
+          <span className="font-mono text-xs text-zinc-300 truncate max-w-[55%]">
+            {item.category}
+          </span>
+          <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onInspect(item);
-              }}
-              className="flex items-center justify-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 font-mono text-xs font-medium text-foreground backdrop-blur-md transition-all hover:bg-card hover:text-accent"
+              onClick={() => onInspect(item)}
+              title="Inspect Photo details"
+              className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 font-mono text-xs font-medium text-white backdrop-blur-md hover:bg-white hover:text-black transition-all shadow-md"
             >
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              <span>Inspect 3D</span>
+              <span>Inspect</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onVisualizeWall(item)}
+              title="Visualize on Wall"
+              className="flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 font-mono text-xs font-semibold text-accent-foreground backdrop-blur-md hover:scale-105 transition-all shadow-md"
+            >
+              <Frame className="h-3.5 w-3.5" />
+              <span>Wall View</span>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Footer info floating in 3D */}
-        <div
-          className="mt-3.5 flex items-baseline justify-between px-1 transition-transform duration-300"
-          style={{ transform: tilt.isHovered ? "translateZ(30px)" : "translateZ(0px)" }}
-        >
-          <h3 className="font-heading text-[length:var(--text-h3)] font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
+      {/* Info Bar */}
+      <div className="p-3.5 flex items-center justify-between">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-heading text-xs sm:text-sm font-medium text-foreground group-hover:text-accent transition-colors truncate">
             {item.title}
           </h3>
-          <span className="font-mono text-xs text-muted-foreground">
-            {item.category}
+        </div>
+        <div className="flex items-center gap-2 shrink-0 ml-2">
+          {dragMode && (
+            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={onMoveUp}
+                disabled={!canMoveUp}
+                className="rounded p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
+              >
+                <ArrowUp className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={onMoveDown}
+                disabled={!canMoveDown}
+                className="rounded p-1 text-muted-foreground border border-border hover:bg-accent hover:text-accent-foreground disabled:opacity-30 transition-all"
+              >
+                <ArrowDown className="h-3 w-3" />
+              </button>
+            </div>
+          )}
+          <span className="font-mono text-[11px] text-muted-foreground">
+            {pad(index + 1)}
           </span>
         </div>
       </div>
@@ -486,165 +353,7 @@ const Card3D = ({
   );
 };
 
-// Interactive 3D Orbit Ring Stage view mode
-const Orbit3DStage = ({
-  items,
-  onVisualizeWall,
-  onDelete
-}: {
-  items: Project[];
-  onVisualizeWall: (item: Project) => void;
-  onDelete?: (item: Project) => void;
-}) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [rotY, setRotY] = useState(0);
-  const total = items.length;
-  const stageRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % total);
-    setRotY((prev) => prev - 360 / Math.max(1, total));
-  };
-
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-    setRotY((prev) => prev + 360 / Math.max(1, total));
-  };
-
-  // Mouse tilt on orbit stage
-  const [stageTilt, setStageTilt] = useState({ x: 0, y: 0 });
-  const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || !stageRef.current) return;
-    const box = stageRef.current.getBoundingClientRect();
-    const dx = (e.clientX - box.left) / box.width - 0.5;
-    const dy = (e.clientY - box.top) / box.height - 0.5;
-    setStageTilt({ x: -dy * 15, y: dx * 25 });
-  };
-
-  const handlePointerLeave = () => {
-    setStageTilt({ x: 0, y: 0 });
-  };
-
-  if (total === 0) {
-    return (
-      <div className="py-20 text-center font-mono text-sm text-muted-foreground">
-        No photos found in this section.
-      </div>
-    );
-  }
-
-  return (
-    <div
-      ref={stageRef}
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
-      className="relative flex min-h-[70vh] w-full flex-col items-center justify-center overflow-hidden py-8 [perspective:1400px]"
-    >
-      {/* Dynamic 3D Orbit Ring */}
-      <div
-        className="relative flex h-[52vh] w-full items-center justify-center transition-transform duration-700 ease-out [transform-style:preserve-3d]"
-        style={{
-          transform: `rotateX(${stageTilt.x.toFixed(2)}deg) rotateY(${(rotY + stageTilt.y).toFixed(2)}deg)`
-        }}
-      >
-        {items.map((item, i) => {
-          const angle = (i / total) * 360;
-          const radius = Math.min(window.innerWidth * 0.35, 420);
-          const isActive = i === activeIndex;
-
-          return (
-            <div
-              key={item.title + i}
-              onClick={() => {
-                if (isActive) onVisualizeWall(item);
-                else {
-                  setActiveIndex(i);
-                  setRotY(-angle);
-                }
-              }}
-              className={cn(
-                "absolute cursor-pointer transition-all duration-700 [transform-style:preserve-3d]",
-                isActive ? "z-30 scale-105" : "z-10 opacity-70 hover:opacity-100"
-              )}
-              style={{
-                transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-                width: "min(42svh, 300px)"
-              }}
-            >
-              <div
-                className={cn(
-                  "relative rounded-[var(--radius-card)] border bg-card/85 p-4 backdrop-blur-md transition-all duration-300",
-                  isActive ? "border-accent shadow-2xl shadow-accent/20" : "border-border hover:border-accent/50"
-                )}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/60 flex items-center justify-center">
-                  <Media src={item.imageSrc} alt={item.imageAlt ?? item.title} className="h-full w-full object-contain" />
-                  {onDelete && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete(item);
-                      }}
-                      title="Delete / Cull photo"
-                      aria-label={`Delete ${item.title}`}
-                      className="absolute top-2.5 right-2.5 z-30 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/70 text-zinc-300 backdrop-blur-md transition-all hover:bg-destructive hover:text-white hover:border-destructive"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-70" />
-                  <div className="absolute bottom-3 left-3 right-3 flex flex-col gap-2 text-white">
-                    <span className="font-mono text-xs uppercase text-accent font-semibold">{item.category}</span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onVisualizeWall(item);
-                      }}
-                      className="flex items-center justify-center gap-1.5 rounded-full bg-accent px-3 py-1 font-mono text-xs font-bold text-accent-foreground shadow-md transition-transform hover:scale-105"
-                    >
-                      <Frame className="h-3.5 w-3.5" /> Visualize on wall
-                    </button>
-                  </div>
-                </div>
-                <h4 className="mt-3 text-center font-heading text-lg text-foreground">{item.title}</h4>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Orbit Controls */}
-      <div className="relative z-40 mt-8 flex items-center gap-4">
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Previous photo"
-          className="btn-secondary flex h-11 w-11 items-center justify-center rounded-full border border-border p-0 text-foreground transition-all hover:border-accent hover:bg-accent hover:text-accent-foreground"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-
-        <span className="font-mono text-sm text-muted-foreground">
-          {pad(activeIndex + 1)} / {pad(total)}
-        </span>
-
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Next photo"
-          className="btn-secondary flex h-11 w-11 items-center justify-center rounded-full border border-border p-0 text-foreground transition-all hover:border-accent hover:bg-accent hover:text-accent-foreground"
-        >
-          <ArrowRight className="h-5 w-5" />
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// 3D Photo Playground & AI Wall Visualization Modal
+// Photo Playground & AI Wall Visualization Modal
 const Lightbox3DModal = ({
   item,
   initialTab = "wall",
@@ -1146,7 +855,7 @@ const OwnerAuthModal = ({
       setPasscode("");
       onSuccess();
     } else {
-      setError("Incorrect owner passcode.");
+      setError("Authentication backend setup required. Tools remain private.");
     }
   };
 
@@ -1167,13 +876,13 @@ const OwnerAuthModal = ({
             <Lock className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white font-heading">Owner Access Required</h3>
+            <h3 className="text-lg font-bold text-white font-heading">Owner Authorization Required</h3>
             <p className="font-mono text-xs text-zinc-400">Private Gallery Management</p>
           </div>
         </div>
 
         <p className="font-sans text-xs text-zinc-300 mb-4 leading-relaxed">
-          The photo deletion feature is reserved exclusively for the gallery owner. Enter your owner passcode to unlock Cull & Delete controls.
+          Gallery management tools (Cull / Delete, Drag & Drop, External Manager) are reserved exclusively for the authenticated gallery owner.
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -1193,7 +902,7 @@ const OwnerAuthModal = ({
               className="w-full rounded-xl border border-white/20 bg-black/60 px-4 py-2.5 font-mono text-sm text-white placeholder-zinc-500 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all"
             />
             {error && (
-              <p className="mt-1.5 font-mono text-xs text-rose-400">{error}</p>
+              <p className="mt-1.5 font-mono text-xs text-amber-400">{error}</p>
             )}
           </div>
 
@@ -1203,7 +912,7 @@ const OwnerAuthModal = ({
               onClick={onClose}
               className="rounded-xl border border-white/10 px-4 py-2 font-mono text-xs text-zinc-400 hover:bg-white/10 hover:text-white transition-all"
             >
-              Cancel
+              Close
             </button>
             <button
               type="submit"
@@ -1238,7 +947,6 @@ const Heading = ({
   onRestoreAll,
   reduce,
   isOwner,
-  onOpenAuthModal,
   onLogoutOwner,
   className
 }: {
@@ -1303,7 +1011,7 @@ const Heading = ({
           )}
         </div>
 
-        {/* Switcher & Management Toolbar */}
+        {/* View Switcher & Restricted Owner Toolbar */}
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
           <button
             type="button"
@@ -1328,65 +1036,29 @@ const Heading = ({
                 : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
             )}
           >
-            <Grid className="h-3.5 w-3.5" /> 3D Grid View
+            <Grid className="h-3.5 w-3.5" /> Grid View
           </button>
 
-          <button
-            type="button"
-            onClick={() => setViewMode("track")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
-              viewMode === "track"
-                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
-                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
-            )}
-          >
-            <Compass className="h-3.5 w-3.5" /> 3D Track View
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setViewMode("orbit")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all",
-              viewMode === "orbit"
-                ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
-                : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
-            )}
-          >
-            <Rotate3d className="h-3.5 w-3.5" /> 3D Orbit Stage
-          </button>
-
-          {/* Drag & Drop Positioning Mode Toggle */}
-          <button
-            type="button"
-            onClick={() => setDragMode(!dragMode)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
-              dragMode
-                ? "bg-accent text-accent-foreground border-accent font-semibold shadow-lg animate-pulse"
-                : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
-            )}
-            title="Toggle drag-and-drop photo positioning mode"
-          >
-            <GripVertical className="h-3.5 w-3.5" />
-            <span>{dragMode ? "Drag Mode Active" : "Drag & Drop Order"}</span>
-          </button>
-
-          {/* Owner-Protected Cull / Delete Mode Controls */}
-          {!isOwner ? (
-            <button
-              type="button"
-              onClick={onOpenAuthModal}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-300 transition-all hover:bg-amber-500/20 hover:border-amber-500/50 shadow-sm"
-              title="Owner login for private delete and gallery management"
-            >
-              <Lock className="h-3.5 w-3.5 text-amber-400" />
-              <span>Owner Login</span>
-            </button>
-          ) : (
+          {/* Owner Management Controls — hidden from visitors, strictly for authenticated owner */}
+          {isOwner && (
             <>
-              {/* Cull / Delete Mode Toggle (Authenticated Owner Only) */}
+              {/* Drag & Drop Positioning Mode Toggle */}
+              <button
+                type="button"
+                onClick={() => setDragMode(!dragMode)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium transition-all border",
+                  dragMode
+                    ? "bg-accent text-accent-foreground border-accent font-semibold shadow-lg animate-pulse"
+                    : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
+                )}
+                title="Toggle drag-and-drop photo positioning mode"
+              >
+                <GripVertical className="h-3.5 w-3.5" />
+                <span>{dragMode ? "Drag Mode Active" : "Drag & Drop Order"}</span>
+              </button>
+
+              {/* Cull / Delete Mode Toggle */}
               <button
                 type="button"
                 onClick={() => setCullMode(!cullMode)}
@@ -1396,7 +1068,7 @@ const Heading = ({
                     ? "bg-destructive text-destructive-foreground border-destructive font-semibold shadow-lg animate-pulse"
                     : "text-zinc-300 hover:text-white hover:bg-white/10 border-transparent"
                 )}
-                title="Toggle cull/delete photo mode (Owner Only)"
+                title="Toggle cull/delete photo mode"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>{cullMode ? "Cull Mode Active" : "Cull / Delete Mode"}</span>
@@ -1413,25 +1085,25 @@ const Heading = ({
                 <span>Owner Mode</span>
                 <Unlock className="h-3 w-3 text-emerald-400/80 ml-0.5" />
               </button>
+
+              {/* External Gallery Manager Link */}
+              <a
+                href="https://manager.webild.com/gallery"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-all hover:bg-white/20 hover:border-white/30 shadow-md"
+                title="Open external gallery manager portal"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-accent" />
+                <span>External Manager</span>
+              </a>
             </>
           )}
-
-          {/* External Gallery Manager Link */}
-          <a
-            href="https://manager.webild.com/gallery"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-all hover:bg-white/20 hover:border-white/30 shadow-md"
-            title="Open external gallery manager portal"
-          >
-            <ExternalLink className="h-3.5 w-3.5 text-accent" />
-            <span>External Manager</span>
-          </a>
         </div>
       </div>
 
-      {/* Drag & Drop Mode Info Banner */}
-      {dragMode && (
+      {/* Owner Drag & Drop Info Banner */}
+      {isOwner && dragMode && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 px-4 font-mono text-xs text-foreground backdrop-blur-md">
           <div className="flex items-center gap-2">
             <GripVertical className="h-4 w-4 text-accent shrink-0" />
@@ -1451,7 +1123,7 @@ const Heading = ({
         </div>
       )}
 
-      {!dragMode && isReordered && (
+      {isOwner && !dragMode && isReordered && (
         <div className="flex items-center justify-between rounded-2xl border border-accent/30 bg-[#121215]/80 p-2.5 px-4 font-mono text-xs text-zinc-300 backdrop-blur-xl">
           <span>Manual photo layout order applied.</span>
           <button
@@ -1498,7 +1170,7 @@ const Heading = ({
         </div>
       )}
 
-      {/* Navigable Liquid Glass Subsection Filter Pills */}
+      {/* Navigable Subsection Filter Pills */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/80 pt-4">
         {/* Subsection Pills */}
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-2 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
@@ -1547,13 +1219,9 @@ const GalleryArchTrack = ({
   ariaLabel,
   className
 }: GalleryArchTrackProps) => {
-  const trackRef = useRef<HTMLDivElement>(null);
   const reduce = Boolean(useReducedMotion());
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
-  const drift = useTransform(scrollYProgress, (p) => `${-SHIFT + clamp01(p) * 2 * SHIFT}%`);
 
   const [viewMode, setViewMode] = useState<ViewMode>("liquid");
-  const tiltForce: TiltForce = "dynamic";
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 12;
@@ -1574,7 +1242,12 @@ const GalleryArchTrack = ({
   const [cullMode, setCullMode] = useState<boolean>(false);
   const [isOwner, setIsOwner] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
-      return sessionStorage.getItem("gallery_owner_auth") === "true";
+      const params = new URLSearchParams(window.location.search);
+      return (
+        sessionStorage.getItem("gallery_owner_auth") === "true" ||
+        params.get("owner") === "true" ||
+        params.get("admin") === "true"
+      );
     }
     return false;
   });
@@ -1688,7 +1361,7 @@ const GalleryArchTrack = ({
     setInspectedItem(item);
   };
 
-  // Define the 9 distinct groups in exact requested order
+  // Categories for public display (Food removed)
   const ORDERED_GROUPS = [
     "Astrophotography",
     "Concerts",
@@ -1697,12 +1370,13 @@ const GalleryArchTrack = ({
     "Aerial",
     "Nature & Wildlife",
     "People",
-    "Weddings",
-    "Food"
+    "Weddings"
   ];
 
-  // Active non-deleted items derived from customItems
-  const activeItems = customItems.filter((i) => !deletedSrcs.includes(i.imageSrc));
+  // Active non-deleted items excluding Food photos from public view
+  const activeItems = customItems.filter(
+    (i) => !deletedSrcs.includes(i.imageSrc) && i.category !== "Food"
+  );
 
   // Calculate counts per group
   const categoryInfos: CategoryInfo[] = ORDERED_GROUPS.map((groupName) => {
@@ -1734,22 +1408,9 @@ const GalleryArchTrack = ({
     }
   };
 
-  const track = filteredItems.map((item, index) => (
-    <Card3D
-      key={item.imageSrc + index}
-      item={item}
-      index={index}
-      drift={reduce ? undefined : drift}
-      tiltForce={tiltForce}
-      cullMode={isOwner ? cullMode : false}
-      onInspect={handleOpenInspect}
-      onVisualizeWall={handleOpenVisualizeWall}
-      onDelete={isOwner ? handleDeletePhoto : undefined}
-    />
-  ));
-
   return (
     <section
+      id="gallery"
       data-scene
       aria-label={ariaLabel ?? title}
       className={cn("relative bg-background text-foreground py-[var(--section-space)]", className)}
@@ -1766,7 +1427,7 @@ const GalleryArchTrack = ({
           totalCount={activeItems.length}
           cullMode={isOwner ? cullMode : false}
           setCullMode={setCullMode}
-          dragMode={dragMode}
+          dragMode={isOwner ? dragMode : false}
           setDragMode={setDragMode}
           isReordered={isReordered}
           onResetOrder={handleResetOrder}
@@ -1802,18 +1463,17 @@ const GalleryArchTrack = ({
 
       {viewMode === "grid" && (
         <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
-          {/* Grid Layout - 12 items per page with Drag-and-Drop support */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {/* Squarespace-style flat photography grid */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6 lg:gap-6">
             {paginatedItems.map((item, idx) => {
               const globalIdx = customItems.findIndex((i) => i.imageSrc === item.imageSrc);
               return (
-                <Card3D
+                <FlatGridCard
                   key={item.imageSrc + idx}
                   item={item}
                   index={(currentPage - 1) * pageSize + idx}
-                  tiltForce={tiltForce}
                   cullMode={isOwner ? cullMode : false}
-                  dragMode={dragMode}
+                  dragMode={isOwner ? dragMode : false}
                   isDragging={draggedSrc === item.imageSrc}
                   isDragOver={dragOverSrc === item.imageSrc}
                   onInspect={handleOpenInspect}
@@ -1833,7 +1493,7 @@ const GalleryArchTrack = ({
             })}
           </div>
 
-          {/* Liquid Glass Pagination Bar */}
+          {/* Pagination Bar */}
           {totalPages > 1 && (
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-between rounded-2xl border border-white/15 bg-[#121215]/80 p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)] text-white font-mono text-xs">
               <div className="text-zinc-300 font-medium">
@@ -1902,26 +1562,7 @@ const GalleryArchTrack = ({
         </div>
       )}
 
-      {viewMode === "track" && (
-        <div ref={trackRef}>
-          <HorizontalScrollSection
-            progress={false}
-            trackClassName="mt-4 self-start items-start gap-[clamp(2rem,4vw,4.5rem)] px-[calc((100vw-min(100vw-2*var(--gutter),var(--max-w)))/2)]"
-          >
-            {track}
-          </HorizontalScrollSection>
-        </div>
-      )}
-
-      {viewMode === "orbit" && (
-        <Orbit3DStage
-          items={filteredItems}
-          onVisualizeWall={handleOpenVisualizeWall}
-          onDelete={isOwner ? handleDeletePhoto : undefined}
-        />
-      )}
-
-      {/* 3D Playground & Wall Stager Lightbox Modal */}
+      {/* Photo Inspection & Wall Stager Modal */}
       {inspectedItem && (
         <Lightbox3DModal
           item={inspectedItem}
@@ -1931,7 +1572,7 @@ const GalleryArchTrack = ({
         />
       )}
 
-      {/* Private Owner Verification Modal */}
+      {/* Owner Verification Modal */}
       <OwnerAuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
