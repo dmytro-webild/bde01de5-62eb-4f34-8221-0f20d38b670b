@@ -30,7 +30,7 @@ export default function HomePage() {
         />
       </div>
 
-      <div id="gallery" data-webild-section="GalleryArchTrack" data-webild-section-id="GalleryArchTrack-1" data-section="gallery" data-scene data-gallery>
+      <div id="gallery" className="relative z-10 -mt-[20svh] md:-mt-[25svh]" data-webild-section="GalleryArchTrack" data-webild-section-id="GalleryArchTrack-1" data-section="gallery" data-scene data-gallery>
         <GalleryArchTrack
           title="Selected Works"
           label="( ©2026 Jack Davis )"

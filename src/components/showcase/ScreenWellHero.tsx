@@ -78,7 +78,7 @@ const ScreenWellHero = ({
   label = "( ©2026 Jack Davis )",
   primaryButton = { text: "Gallery", href: "#gallery" },
   secondaryButton = { text: "View Print Shop", href: "#gallery" },
-  length = 2.5,
+  length,
   ariaLabel,
   className,
   titleClassName,
@@ -254,7 +254,10 @@ const ScreenWellHero = ({
     }
 
     const twist = rings.map((_, i) => (i % 2 === 0 ? 1 : -1) * (0.25 + (i / ringCount) * 0.35));
-    let lastCopy = "";
+    let lastCopyTransform = "";
+    let lastCopyOpacity = "";
+    let lastFadeOpacity = "";
+
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const hover = new THREE.Vector2(9, 9);
     const canvasEl = renderer.domElement;
@@ -270,7 +273,7 @@ const ScreenWellHero = ({
     const resize = () => {
       const w = host.clientWidth;
       const h = host.clientHeight;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5) * budget.scale());
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * budget.scale());
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       press.uAspect.value = w / h;
@@ -294,11 +297,13 @@ const ScreenWellHero = ({
     let lastDrawn = -1;
 
     const syncVideos = () => videos.forEach((v) => (visible && !document.hidden ? v.play().catch(() => {}) : v.pause()));
+    const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const tick = (now: number) => {
       if (!isRunning) return;
 
-      if (!visible || document.hidden || lost) {
+      const rect = section.getBoundingClientRect();
+      if (!visible || document.hidden || lost || rect.bottom < -50 || rect.top > window.innerHeight + 50) {
         stopLoop();
         return;
       }
@@ -310,25 +315,49 @@ const ScreenWellHero = ({
       lastDrawn = now;
 
       const p = progressFromScroll();
+      const reduceMotion = reducedMotionMedia.matches;
 
-      const scale = (1 - 0.22 * range(p, 0, 0.8)).toFixed(3);
-      const alpha = (1 - range(p, 0.55, 0.8)).toFixed(3);
-      if (copyRef.current && scale + alpha !== lastCopy) {
-        lastCopy = scale + alpha;
-        copyRef.current.style.transform = `scale(${scale})`;
-        copyRef.current.style.opacity = alpha;
+      // 1. Headline, subtitle and buttons fade and drift up in the first ~35% (p: 0 -> 0.35)
+      const pCopy = range(p, 0, 0.35);
+      const copyOpacity = (1 - pCopy).toFixed(3);
+      const copyTranslateY = (-pCopy * 50).toFixed(1);
+      const copyScale = (1 - 0.05 * pCopy).toFixed(3);
+      const copyTransform = `translate3d(0, ${copyTranslateY}px, 0) scale(${copyScale})`;
+
+      if (copyRef.current) {
+        if (copyTransform !== lastCopyTransform) {
+          lastCopyTransform = copyTransform;
+          copyRef.current.style.transform = copyTransform;
+        }
+        if (copyOpacity !== lastCopyOpacity) {
+          lastCopyOpacity = copyOpacity;
+          copyRef.current.style.opacity = copyOpacity;
+          copyRef.current.style.pointerEvents = pCopy >= 0.95 ? "none" : "auto";
+        }
       }
 
-      for (let i = 0; i < rings.length; i++) rings[i].rotation.y = p * twist[i];
+      // 2. Tunnel slowly flies forward / zooms toward viewer and keeps rotating continuously
+      const nowSec = now / 1000;
+      const baseSpin = nowSec * 0.08;
+
+      for (let i = 0; i < rings.length; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        rings[i].rotation.y = reduceMotion ? 0 : baseSpin * dir + p * twist[i];
+      }
 
       pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 3));
       pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 3));
 
-      const camY = THREE.MathUtils.lerp(topY + 3.2, floorY + 2.9, p);
-      camera.position.set(pointer.x * 0.35, camY, pointer.y * 0.35);
-      const roll = p * 1.5;
-      camera.up.set(Math.sin(roll), 0, -Math.cos(roll));
-      camera.lookAt(pointer.x * 0.9, camY - 10, pointer.y * 0.9);
+      if (!reduceMotion) {
+        const camY = THREE.MathUtils.lerp(topY + 3.2, floorY + 1.8, p);
+        camera.position.set(pointer.x * 0.35, camY, pointer.y * 0.35);
+        const roll = p * 1.2;
+        camera.up.set(Math.sin(roll), 0, -Math.cos(roll));
+        camera.lookAt(pointer.x * 0.9, camY - 10, pointer.y * 0.9);
+      } else {
+        camera.position.set(0, topY + 2.5, 0);
+        camera.lookAt(0, floorY, 0);
+      }
 
       for (const ring of rings) {
         for (const child of ring.children) {
@@ -343,8 +372,13 @@ const ScreenWellHero = ({
 
       if (!lost) renderer.render(scene, camera);
 
-      const fadeValue = (0.5 * range(p, 0.7, 1)).toFixed(3);
-      if (fadeRef.current && fadeRef.current.style.opacity !== fadeValue) fadeRef.current.style.opacity = fadeValue;
+      // 3. Ring fades and dims smoothly into page background in last ~30% (p: 0.7 -> 1.0)
+      const pFade = range(p, 0.7, 1.0);
+      const fadeOpacity = pFade.toFixed(3);
+      if (fadeRef.current && fadeOpacity !== lastFadeOpacity) {
+        lastFadeOpacity = fadeOpacity;
+        fadeRef.current.style.opacity = fadeOpacity;
+      }
 
       raf = requestAnimationFrame(tick);
     };
@@ -370,12 +404,19 @@ const ScreenWellHero = ({
     };
 
     const updateVisibility = () => {
-      if (visible && !document.hidden && !lost) {
+      const rect = section.getBoundingClientRect();
+      const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+      if (visible && inViewport && !document.hidden && !lost) {
         startLoop();
       } else {
         stopLoop();
       }
     };
+
+    const onScroll = () => {
+      updateVisibility();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -408,6 +449,7 @@ const ScreenWellHero = ({
     return () => {
       stopLoop();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
       canvasEl.removeEventListener("webglcontextlost", onLost);
       canvasEl.removeEventListener("webglcontextrestored", onRestored);
       ro.disconnect();
@@ -432,9 +474,16 @@ const ScreenWellHero = ({
     };
   }, [screens]);
 
+  const heightStyle = length ? { height: `${length * 100}svh` } : undefined;
+
   return (
-    <section ref={sectionRef} className={cn("relative bg-background text-foreground", className)} style={{ height: `${Math.max(1.5, length) * 100}svh` }} aria-label={ariaLabel || title}>
-      <div className="sticky top-0 h-svh w-full overflow-hidden">
+    <section
+      ref={sectionRef}
+      className={cn("relative bg-background text-foreground h-[160svh] md:h-[200svh]", className)}
+      style={heightStyle}
+      aria-label={ariaLabel || title}
+    >
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <div ref={canvasHostRef} className="absolute inset-0" />
         {hasContextLost && (
           <div className="absolute inset-0 bg-neutral-950 flex items-center justify-center">
@@ -446,8 +495,12 @@ const ScreenWellHero = ({
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--background)_45%,transparent)_0%,transparent_40%,color-mix(in_srgb,var(--background)_85%,transparent)_100%)]" />
-        <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-background opacity-0" />
-        <div ref={copyRef} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 px-5 text-center will-change-transform">
+        <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-background opacity-0 z-[5]" />
+        
+        {/* Soft gradient mask on bottom of ring stage so it dissolves smoothly into page background without hard edges */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-32 sm:h-48 md:h-64 bg-gradient-to-t from-background via-background/80 to-transparent z-[6]" />
+
+        <div ref={copyRef} className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 px-5 text-center will-change-transform">
           {label && (
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-muted-foreground">
               {label}
