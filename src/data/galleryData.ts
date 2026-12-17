@@ -256,6 +256,13 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
+    "title": "Concerts 08",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453185-ebfpx9kv.jpg",
+    "imageAlt": "Concerts fine art photograph 08",
+    "category": "Concerts",
+    "href": "#contact-arch-window"
+  },
+  {
     "title": "Concerts 01",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429317-zqypfk27.jpg",
     "imageAlt": "Concerts fine art photograph 01",
@@ -301,13 +308,6 @@ export const GALLERY_ITEMS: Project[] = [
     "title": "Concerts 07",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453183-11ebhcl9.jpg",
     "imageAlt": "Concerts fine art photograph 07",
-    "category": "Concerts",
-    "href": "#contact-arch-window"
-  },
-  {
-    "title": "Concerts 08",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453185-ebfpx9kv.jpg",
-    "imageAlt": "Concerts fine art photograph 08",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
