@@ -1805,7 +1805,7 @@ const GalleryArchTrack = ({
 
       {/* Viewport Modes */}
       {viewMode === "liquid" && (
-        <div className="mx-auto w-[var(--container)] px-0">
+        <div className="mx-auto w-[96vw] max-w-full lg:w-full lg:max-w-[1400px] px-0">
           <LiquidGlassCarousel
             items={filteredItems.map((item) => ({
               image: item.imageSrc,
