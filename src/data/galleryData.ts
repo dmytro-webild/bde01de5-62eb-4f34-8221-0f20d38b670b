@@ -256,58 +256,58 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
-    "title": "Concerts 08",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453185-ebfpx9kv.jpg",
-    "imageAlt": "Concerts fine art photograph 08",
-    "category": "Concerts",
-    "href": "#contact-arch-window"
-  },
-  {
     "title": "Concerts 01",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429317-zqypfk27.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453185-ebfpx9kv.jpg",
     "imageAlt": "Concerts fine art photograph 01",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 02",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429319-3evjfz9o.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429317-zqypfk27.jpg",
     "imageAlt": "Concerts fine art photograph 02",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 03",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429320-xjdw2r4g.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429319-3evjfz9o.jpg",
     "imageAlt": "Concerts fine art photograph 03",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 04",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429321-jzeth7ts.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429320-xjdw2r4g.jpg",
     "imageAlt": "Concerts fine art photograph 04",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 05",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429321-c0iaun60.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429321-jzeth7ts.jpg",
     "imageAlt": "Concerts fine art photograph 05",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 06",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453181-3hx4r4di.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457429321-c0iaun60.jpg",
     "imageAlt": "Concerts fine art photograph 06",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
   {
     "title": "Concerts 07",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453183-11ebhcl9.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453181-3hx4r4di.jpg",
     "imageAlt": "Concerts fine art photograph 07",
+    "category": "Concerts",
+    "href": "#contact-arch-window"
+  },
+  {
+    "title": "Concerts 08",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457453183-11ebhcl9.jpg",
+    "imageAlt": "Concerts fine art photograph 08",
     "category": "Concerts",
     "href": "#contact-arch-window"
   },
