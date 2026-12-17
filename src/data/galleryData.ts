@@ -1488,6 +1488,13 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
+    "title": "Nature & Wildlife 13",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458558709-tw338oke.jpg",
+    "imageAlt": "Nature & Wildlife fine art photograph 13",
+    "category": "Nature & Wildlife",
+    "href": "#contact-arch-window"
+  },
+  {
     "title": "Nature & Wildlife 02",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458520046-jtvrvuim.jpg",
     "imageAlt": "Nature & Wildlife fine art photograph 02",
@@ -1561,13 +1568,6 @@ export const GALLERY_ITEMS: Project[] = [
     "title": "Nature & Wildlife 12",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458558708-3hwp8ay6.jpg",
     "imageAlt": "Nature & Wildlife fine art photograph 12",
-    "category": "Nature & Wildlife",
-    "href": "#contact-arch-window"
-  },
-  {
-    "title": "Nature & Wildlife 13",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458558709-tw338oke.jpg",
-    "imageAlt": "Nature & Wildlife fine art photograph 13",
     "category": "Nature & Wildlife",
     "href": "#contact-arch-window"
   },
