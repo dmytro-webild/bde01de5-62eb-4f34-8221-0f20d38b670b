@@ -1,32 +1,67 @@
 /**
- * Image optimization utilities for responsive image sizing and variants.
+ * Image optimization utilities for responsive image sizing and variants using wsrv.nl proxy.
  */
 
-export type ImageWidth = 400 | 800 | 1600;
-export type ImageFormat = "webp" | "jpg";
+export type ImageWidth = 400 | 800 | 1600 | 2000;
+export type ImageFormat = "webp" | "jpg" | "png";
 
 /**
- * Returns an optimized variant URL for a given image.
- * If the image is stored on Google Cloud Storage or similar CDN, converts the file path extension.
- * e.g., uploaded-1234.jpg -> uploaded-1234-400.webp
+ * Extracts the original un-proxied, un-suffixed URL from any image string.
+ * Handled formats:
+ * - wsrv.nl proxy URLs (extracts `url` parameter)
+ * - Suffix URLs like `-400.webp`, `-800.webp`, `-1600.webp`, `-2000.webp`
+ * - Plain image URLs (GCS, etc.)
  */
-export function getImageVariant(src: string | undefined | null, width: ImageWidth = 800, format: ImageFormat = "webp"): string {
+export function getOriginalUrl(src: string | undefined | null): string {
   if (!src) return "";
-  const trimmed = src.trim();
+  let trimmed = src.trim();
 
-  // Match uploaded image file patterns like .../uploaded-1797456927102-w52y5fpy.jpg or -800.webp
-  const match = trimmed.match(/^(.+?)(?:-(?:400|800|1600))?\.(?:jpg|jpeg|webp|png)(\?.*)?$/i);
-  if (match) {
-    const base = match[1];
-    const query = match[2] || "";
-    return `${base}-${width}.${format}${query}`;
+  // If already a wsrv.nl URL, extract the `url` param
+  if (trimmed.includes("wsrv.nl")) {
+    try {
+      const parsed = new URL(trimmed);
+      const origParam = parsed.searchParams.get("url");
+      if (origParam) {
+        trimmed = origParam.startsWith("http") ? origParam : `https://${origParam}`;
+      }
+    } catch {
+      // ignore parse error
+    }
   }
 
-  // Fallback for other URLs
-  if (trimmed.includes("?")) {
-    return `${trimmed}&w=${width}&fmt=${format}`;
+  // Restore original extension (.jpg) if previous code appended -400.webp, -800.webp, -1600.webp, -2000.webp
+  trimmed = trimmed.replace(/-(?:400|800|1600|2000)\.webp(\?.*)?$/i, ".jpg$1");
+
+  return trimmed;
+}
+
+/**
+ * Returns an optimized variant URL through the wsrv.nl image proxy.
+ * Pattern: https://wsrv.nl/?url=<original URL without https://>&w=<width>&output=<format>&q=80
+ */
+export function getImageVariant(
+  src: string | undefined | null,
+  width: number = 800,
+  format: ImageFormat = "webp"
+): string {
+  if (!src) return "";
+  const rawUrl = getOriginalUrl(src);
+
+  // Return original for local paths, data URIs, blob URIs, or SVGs
+  if (
+    !rawUrl ||
+    rawUrl.startsWith("/") ||
+    rawUrl.startsWith("data:") ||
+    rawUrl.startsWith("blob:") ||
+    /\.svg(\?.*)?$/i.test(rawUrl)
+  ) {
+    return rawUrl;
   }
-  return `${trimmed}?w=${width}&fmt=${format}`;
+
+  // Strip protocol prefix (https:// or http://)
+  const urlWithoutProtocol = rawUrl.replace(/^https?:\/\//i, "");
+
+  return `https://wsrv.nl/?url=${urlWithoutProtocol}&w=${width}&output=${format}&q=80`;
 }
 
 /**
@@ -34,7 +69,31 @@ export function getImageVariant(src: string | undefined | null, width: ImageWidt
  */
 export function getImageSrcSet(src: string | undefined | null, format: ImageFormat = "webp"): string | undefined {
   if (!src) return undefined;
-  return `${getImageVariant(src, 400, format)} 400w, ${getImageVariant(src, 800, format)} 800w, ${getImageVariant(src, 1600, format)} 1600w`;
+  const rawUrl = getOriginalUrl(src);
+  if (
+    !rawUrl ||
+    rawUrl.startsWith("/") ||
+    rawUrl.startsWith("data:") ||
+    rawUrl.startsWith("blob:") ||
+    /\.svg(\?.*)?$/i.test(rawUrl)
+  ) {
+    return undefined;
+  }
+
+  return `${getImageVariant(rawUrl, 400, format)} 400w, ${getImageVariant(rawUrl, 800, format)} 800w, ${getImageVariant(rawUrl, 1600, format)} 1600w`;
+}
+
+/**
+ * Helper to fall back to the original image URL if the image proxy fails to load.
+ */
+export function handleImageError(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+  const target = e.currentTarget;
+  target.onerror = null;
+  target.srcset = "";
+  const original = getOriginalUrl(target.src);
+  if (original && target.src !== original) {
+    target.src = original;
+  }
 }
 
 /**
@@ -43,14 +102,18 @@ export function getImageSrcSet(src: string | undefined | null, format: ImageForm
 export function getOptimizedImageProps(
   src: string | undefined | null,
   options: {
-    size?: "thumb" | "medium" | "full";
+    size?: "thumb" | "medium" | "full" | "hero";
     sizes?: string;
     loading?: "lazy" | "eager";
   } = {}
 ) {
-  const { size = "medium", sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw", loading = "lazy" } = options;
+  const {
+    size = "medium",
+    sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
+    loading = "lazy"
+  } = options;
 
-  const defaultWidth: ImageWidth = size === "thumb" ? 400 : size === "full" ? 1600 : 800;
+  const defaultWidth: ImageWidth = size === "thumb" ? 400 : size === "full" ? 1600 : size === "hero" ? 2000 : 800;
 
   return {
     src: getImageVariant(src, defaultWidth, "webp"),
@@ -58,5 +121,6 @@ export function getOptimizedImageProps(
     sizes,
     loading,
     decoding: "async" as const,
+    onError: handleImageError,
   };
 }

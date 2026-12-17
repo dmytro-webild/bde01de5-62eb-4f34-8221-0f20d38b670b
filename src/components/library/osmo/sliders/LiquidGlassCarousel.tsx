@@ -5,7 +5,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ChevronLeft, ChevronRight, Frame } from "lucide-react";
 import Media from "@/components/kit/Media";
-import { getImageVariant } from "@/utils/imageUtils";
+import { getImageVariant, getOriginalUrl } from "@/utils/imageUtils";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -360,6 +360,27 @@ export const LiquidGlassCarousel = ({
           undefined,
           () => {
             sources[i].loading = false;
+            const orig = getOriginalUrl(items[i].image);
+            if (orig && orig !== imgUrl) {
+              loader.load(orig, (fallbackTex) => {
+                if (disposed) {
+                  fallbackTex.dispose();
+                  return;
+                }
+                const img = fallbackTex.image as HTMLImageElement;
+                if (!img || !img.naturalWidth || !img.naturalHeight) return;
+                sources[i].aspect = img.naturalWidth / img.naturalHeight;
+                fallbackTex.image = fitToPanel(img) as HTMLImageElement;
+                fallbackTex.minFilter = THREE.LinearFilter;
+                fallbackTex.magFilter = THREE.LinearFilter;
+                fallbackTex.generateMipmaps = false;
+                fallbackTex.anisotropy = Math.min(maxAnisotropy, 2);
+                fallbackTex.colorSpace = THREE.SRGBColorSpace;
+                fallbackTex.needsUpdate = true;
+                sources[i].tex = fallbackTex;
+                recomputeTotal();
+              });
+            }
           }
         );
       };
@@ -783,6 +804,12 @@ export const LiquidGlassCarousel = ({
         setCanvasOn(false);
       };
     };
+
+    const isReduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isReduceMotion) {
+      setWebglFailed(true);
+      return;
+    }
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => setup());
