@@ -70,7 +70,7 @@ export default function Layout() {
               href: "#"
             }
           ]}
-          message="For prints, portrait sessions or a project under the stars, get in touch."
+          message="For hand-signed fine art prints, shoot bookings, or custom photo commissions, get in touch."
           messageMuted=""
           email="jackhdavis@gmail.com"
           newsletterTitle="Subscribe for print releases & updates"

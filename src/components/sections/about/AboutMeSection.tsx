@@ -199,8 +199,8 @@ export default function AboutMeSection({
                   <MapPin className="size-5" />
                 </div>
                 <div>
-                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Currently in Taiwan</h4>
-                  <p className="text-xs text-muted-foreground font-sans mt-1">Available for nature photography, night sky projects and fine art commissions.</p>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Custom Commissions</h4>
+                  <p className="text-xs text-muted-foreground font-sans mt-1">Available for shoot bookings & custom commissions to capture a special person, place, or idea in a print.</p>
                 </div>
               </div>
 
@@ -210,7 +210,7 @@ export default function AboutMeSection({
                 </div>
                 <div>
                   <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Archival Fine Art Prints</h4>
-                  <p className="text-xs text-muted-foreground font-sans mt-1">Museum-grade cotton rag papers with signed certificates.</p>
+                  <p className="text-xs text-muted-foreground font-sans mt-1">Museum-grade cotton rag papers, each piece personally hand-signed by Jack Davis.</p>
                 </div>
               </div>
 
