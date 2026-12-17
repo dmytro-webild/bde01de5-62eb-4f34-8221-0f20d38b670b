@@ -94,9 +94,10 @@ const ScreenWellHero = ({
     const section = sectionRef.current;
     if (!host || !section) return;
 
-    const isMobile = window.innerWidth < 768 || ("ontouchstart" in window && window.innerWidth < 1024);
-    const perRing = isMobile ? 6 : 12;
-    const ringCount = isMobile ? 5 : 15;
+    const isPhone = window.innerWidth < 768;
+    const isMobile = isPhone || ("ontouchstart" in window && window.innerWidth < 1024);
+    const perRing = isPhone ? 6 : 12;
+    const ringCount = isPhone ? 7 : 15;
 
     const slotAngle = (Math.PI * 2) / perRing;
     const panelW = RADIUS * slotAngle * FILL;
@@ -124,7 +125,7 @@ const ScreenWellHero = ({
     renderer.domElement.style.cssText = "width:100%;height:100%;display:block";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(tone, 3, 26);
+    scene.fog = new THREE.Fog(tone, isPhone ? 5 : 3, isPhone ? 40 : 26);
     const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 80);
 
     const shaft = new THREE.Mesh(
@@ -348,8 +349,24 @@ const ScreenWellHero = ({
       pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 3));
       pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 3));
 
+      const currentIsPhone = window.innerWidth < 768;
+
       if (!reduceMotion) {
-        const camY = THREE.MathUtils.lerp(topY + 3.2, floorY + 1.8, p);
+        const desktopPanelW = RADIUS * ((2 * Math.PI) / 12) * FILL;
+        const desktopPanelH = desktopPanelW / 1.6;
+        const desktopRingStep = desktopPanelH * (1 + RING_GAP);
+        const desktopFloorY = topY - 15 * desktopRingStep - 0.6;
+        const desktopDistance = (topY + 3.2) - (desktopFloorY + 1.8);
+
+        let camYStart = topY + 3.2;
+        let flyDistance = desktopDistance;
+
+        if (currentIsPhone) {
+          camYStart = topY + 3.2 + Math.max(4.8, (1 - camera.aspect) * 10);
+          flyDistance = desktopDistance * 0.35;
+        }
+
+        const camY = THREE.MathUtils.lerp(camYStart, camYStart - flyDistance, p);
         camera.position.set(pointer.x * 0.35, camY, pointer.y * 0.35);
         const roll = p * 1.2;
         camera.up.set(Math.sin(roll), 0, -Math.cos(roll));
@@ -372,22 +389,35 @@ const ScreenWellHero = ({
 
       if (!lost) renderer.render(scene, camera);
 
-      // 3. Tie ring fade-out to gallery position: ring stays at least 70% visible (fade opacity <= 0.3)
-      // until 'Selected Works' heading reaches center of viewport, then fades completely to 0 as gallery covers it.
+      // 3. Tie ring fade-out to gallery position
       let targetFadeOpacity = 0;
       const headingEl = document.querySelector("#gallery h2") || document.getElementById("gallery");
       const targetCenter = window.innerHeight * 0.5;
 
-      if (headingEl) {
-        const headingTop = headingEl.getBoundingClientRect().top;
-        if (headingTop > targetCenter) {
-          targetFadeOpacity = p * 0.3;
+      if (!currentIsPhone) {
+        if (headingEl) {
+          const headingTop = headingEl.getBoundingClientRect().top;
+          if (headingTop > targetCenter) {
+            targetFadeOpacity = p * 0.3;
+          } else {
+            const coverProgress = clamp01((targetCenter - headingTop) / (window.innerHeight * 0.4));
+            targetFadeOpacity = 0.3 + coverProgress * 0.7;
+          }
         } else {
-          const coverProgress = clamp01((targetCenter - headingTop) / (window.innerHeight * 0.4));
-          targetFadeOpacity = 0.3 + coverProgress * 0.7;
+          targetFadeOpacity = p <= 0.85 ? p * 0.3 : 0.3 + range(p, 0.85, 1.0) * 0.7;
         }
       } else {
-        targetFadeOpacity = p <= 0.85 ? p * 0.3 : 0.3 + range(p, 0.85, 1.0) * 0.7;
+        if (headingEl) {
+          const headingTop = headingEl.getBoundingClientRect().top;
+          if (headingTop > targetCenter) {
+            targetFadeOpacity = 0;
+          } else {
+            const coverProgress = clamp01((targetCenter - headingTop) / (window.innerHeight * 0.4));
+            targetFadeOpacity = coverProgress;
+          }
+        } else {
+          targetFadeOpacity = p <= 0.85 ? 0 : range(p, 0.85, 1.0);
+        }
       }
 
       const fadeOpacityStr = targetFadeOpacity.toFixed(3);
