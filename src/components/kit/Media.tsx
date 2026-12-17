@@ -1,6 +1,7 @@
 import { useEffect, type ComponentProps } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { isVideoSrc, localMediaSrc, srcSetFor } from "@/components/kit/mediaSrc";
+import { getImageVariant } from "@/utils/imageUtils";
 import { queueEarlyImages } from "@/components/kit/earlyImages";
 import "@/components/kit/videoPlayback";
 
@@ -13,21 +14,33 @@ const toVideo = (props: { alt?: string; onLoad?: unknown }) => {
 };
 
 const withSrcSet = <P extends { src?: string; srcSet?: string; sizes?: string }>(props: P): P => {
-  if (props.srcSet) return props;
-  const srcSet = srcSetFor(props.src);
-  return srcSet ? { ...props, srcSet, sizes: props.sizes ?? "100vw" } : props;
+  let src = props.src;
+  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
+    src = getImageVariant(src, 400, "webp");
+  }
+  const srcSet = props.srcSet || srcSetFor(src);
+  const sizes = props.sizes ?? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
+  return srcSet ? { ...props, src, srcSet, sizes } : { ...props, src };
 };
 
 export default function Media(original: ComponentProps<"img">) {
   useEffect(queueEarlyImages, []);
-  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(original.src) };
+  let src = original.src;
+  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
+    src = getImageVariant(src, 400, "webp");
+  }
+  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(src) };
   if (!isVideoSrc(props.src)) return <img data-webild-media="" {...withSrcSet(props)} />;
   return <video data-webild-media="" {...(toVideo(props) as ComponentProps<"video">)} />;
 }
 
 export function MotionMedia(original: HTMLMotionProps<"img">) {
   useEffect(queueEarlyImages, []);
-  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(original.src) };
+  let src = original.src;
+  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
+    src = getImageVariant(src, 400, "webp");
+  }
+  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(src) };
   if (!isVideoSrc(props.src)) return <motion.img data-webild-media="" {...withSrcSet(props)} />;
   return <motion.video data-webild-media="" {...(toVideo(props) as HTMLMotionProps<"video">)} />;
 }

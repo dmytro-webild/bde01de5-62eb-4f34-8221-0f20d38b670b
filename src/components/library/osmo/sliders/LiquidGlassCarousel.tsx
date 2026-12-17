@@ -365,7 +365,7 @@ export const LiquidGlassCarousel = ({
       };
 
       const updateActiveTextures = (centerIdx: number) => {
-        const windowRadius = narrow ? 2 : 3;
+        const windowRadius = 2;
         const activeIndices = new Set<number>();
         for (let offset = -windowRadius; offset <= windowRadius; offset++) {
           const idx = ((centerIdx + offset) % total + total) % total;
