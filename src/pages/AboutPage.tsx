@@ -101,7 +101,7 @@ export default function AboutPage() {
                   About Jack Davis
                 </h1>
                 <p className="text-[length:var(--text-h3)] text-muted-foreground font-sans mt-2">
-                  Landscape, Astrophotography & Architectural Fine Art
+                  Nature & Astrophotography
                 </p>
               </div>
             </div>
@@ -269,7 +269,7 @@ export default function AboutPage() {
                         Jack Davis — Master Photographer
                       </h3>
                       <p className="text-xs sm:text-sm font-sans text-muted-foreground mt-0.5">
-                        High-Altitude Alpine Landscapes, Astrophotography & Architectural Fine Art
+                        Nature & Astrophotography
                       </p>
                     </div>
 
@@ -302,10 +302,10 @@ export default function AboutPage() {
                 <Compass className="size-6" />
               </div>
               <h3 className="text-[length:var(--text-h2)] font-[family-name:var(--font-heading)] font-[var(--heading-weight)] tracking-[var(--heading-tracking)] mb-3">
-                The Wilderness Vision
+                Where I’m From
               </h3>
               <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-                I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. Traveling to remote high-altitude ridges and coastal headlands before dawn allows me to capture rare, undisturbed atmosphere. My work balances the stillness of ancient landscapes with dynamic astronomical phenomena.
+                I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. A familiar stretch of coast looks different every time the tide turns. That’s what brings me back to the same places with a camera.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-border font-mono text-xs text-accent">
@@ -319,14 +319,14 @@ export default function AboutPage() {
                 <Camera className="size-6" />
               </div>
               <h3 className="text-[length:var(--text-h2)] font-[family-name:var(--font-heading)] font-[var(--heading-weight)] tracking-[var(--heading-tracking)] mb-3">
-                Precision & Geometry
+                Look Up
               </h3>
               <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-                Modern architecture demands absolute precision in vertical lines, shadow density, and glass reflection. I work closely with architects and interior design studios to highlight structural character under ideal sunlight.
+                When I photograph the Milky Way, I start with the ground beneath it. A stand of firs, a bend in the road, the ridge of a mountain. Those details tell you where you were when you looked up.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-border font-mono text-xs text-accent">
-              02 // ARCHITECTURAL MASTERY
+              02 // ASTROPHOTOGRAPHY
             </div>
           </motion.div>
 
@@ -376,7 +376,7 @@ export default function AboutPage() {
             Ready to Collaborate or Collect?
           </h2>
           <p className="text-base font-sans text-muted-foreground mb-8">
-            Explore our curated print gallery or inquire about custom architectural and portrait commissions.
+            For prints, portrait sessions or a project under the stars, get in touch.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a

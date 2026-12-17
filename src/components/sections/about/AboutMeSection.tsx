@@ -14,8 +14,8 @@ type AboutMeSectionProps = {
 
 export default function AboutMeSection({
   title = "About Me",
-  subtitle = "Landscape & Architectural Photographer",
-  description = "I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. I specialize in capturing high-altitude alpine night skies, dramatic coastal mist, and clean architectural geometry. Every photograph is crafted with meticulous attention to natural light, shadow composition, and archival print quality."
+  subtitle = "Nature Photographer & Astrophotographer",
+  description = "I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. I’m drawn to the hour when the last light leaves the mountains and the first stars appear. Some nights I go out for the Milky Way and come home with a photograph of fog."
 }: AboutMeSectionProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
@@ -175,7 +175,7 @@ export default function AboutMeSection({
           {/* Bio details & highlights */}
           <motion.div {...rise(0.2)} className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <h3 className="text-[length:var(--text-h2)] font-[family-name:var(--font-heading)] font-[var(--heading-weight)] tracking-[var(--heading-tracking)] leading-tight">
-              Capturing raw natural moments & structured architectural lines since 2014.
+              I like to stay past sunset.
             </h3>
 
             <p className="text-[length:var(--text-body-lg)] text-muted-foreground font-sans leading-relaxed">
@@ -200,7 +200,7 @@ export default function AboutMeSection({
                 </div>
                 <div>
                   <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Currently in Taiwan</h4>
-                  <p className="text-xs text-muted-foreground font-sans mt-1">Available worldwide for custom architectural & fine art shoots.</p>
+                  <p className="text-xs text-muted-foreground font-sans mt-1">Available for nature photography, night sky projects and fine art commissions.</p>
                 </div>
               </div>
 

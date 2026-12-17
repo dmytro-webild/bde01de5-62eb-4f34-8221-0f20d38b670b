@@ -49,7 +49,7 @@ export default function HomePage() {
           items={[
             {
               title: "What areas do you cover for photo sessions?",
-              description: "I am based in the Pacific Northwest but frequently travel worldwide for landscape, portrait, and architectural assignments."
+              description: "I am based in the Pacific Northwest but frequently travel worldwide for nature, portrait, and night sky assignments."
             },
             {
               title: "How do I purchase fine art prints?",
@@ -57,19 +57,19 @@ export default function HomePage() {
             },
             {
               title: "Can I order custom sizes or framing?",
-              description: "Yes, I offer custom print sizing, border finishes, and archival framing options for all landscape and architectural photography."
+              description: "Yes, I offer custom print sizing, border finishes, and archival framing options for all nature and night sky prints."
             },
             {
               title: "Are your gallery prints limited edition?",
               description: "Selected landscape prints are released in limited runs to ensure exclusivity, and each arrives with a signed certificate of authenticity."
             },
             {
-              title: "How do I book a portrait or architectural session?",
-              description: "Submit an inquiry via the contact form with your project details. Portrait sessions start at $295, and architectural projects begin at $595."
+              title: "How do I book a portrait session?",
+              description: "Submit an inquiry via the contact form with your project details. Portrait sessions start at $295."
             },
             {
               title: "When will I receive my final digital gallery?",
-              description: "Edited digital galleries for portrait and architectural projects are typically delivered within two to three weeks of the shoot date."
+              description: "Edited digital galleries for portrait sessions are typically delivered within two to three weeks of the shoot date."
             }
           ]}
         />
@@ -82,7 +82,7 @@ export default function HomePage() {
           projectTypes={[
             "Landscape Commission",
             "Portrait Session",
-            "Architectural Project",
+            "Astrophotography Project",
             "Fine Art Print Inquiry"
           ]}
           submitText="Send Message"

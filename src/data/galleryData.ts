@@ -942,318 +942,318 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 01",
+    "title": "Cityscapes 01",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458016111-awu1tosz.jpg",
-    "imageAlt": "City & Architecture fine art photograph 01",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 01",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 02",
+    "title": "Cityscapes 02",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458016111-ihkc4bga.jpg",
-    "imageAlt": "City & Architecture fine art photograph 02",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 02",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 03",
+    "title": "Cityscapes 03",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458016112-4scm44h3.jpg",
-    "imageAlt": "City & Architecture fine art photograph 03",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 03",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 04",
+    "title": "Cityscapes 04",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458042522-xrvg8pjo.jpg",
-    "imageAlt": "City & Architecture fine art photograph 04",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 04",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 05",
+    "title": "Cityscapes 05",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458042523-gwxpez3j.jpg",
-    "imageAlt": "City & Architecture fine art photograph 05",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 05",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 06",
+    "title": "Cityscapes 06",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458042523-903wijhb.jpg",
-    "imageAlt": "City & Architecture fine art photograph 06",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 06",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 07",
+    "title": "Cityscapes 07",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458042524-ukvxrv3b.jpg",
-    "imageAlt": "City & Architecture fine art photograph 07",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 07",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 08",
+    "title": "Cityscapes 08",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458042525-iag2w3i4.jpg",
-    "imageAlt": "City & Architecture fine art photograph 08",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 08",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 09",
+    "title": "Cityscapes 09",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458069278-5gmzw8cq.jpg",
-    "imageAlt": "City & Architecture fine art photograph 09",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 09",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 10",
+    "title": "Cityscapes 10",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458069279-b2uycnek.jpg",
-    "imageAlt": "City & Architecture fine art photograph 10",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 10",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 11",
+    "title": "Cityscapes 11",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458069280-e6q9yia7.jpg",
-    "imageAlt": "City & Architecture fine art photograph 11",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 11",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 12",
+    "title": "Cityscapes 12",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458069281-kcubd1bm.jpg",
-    "imageAlt": "City & Architecture fine art photograph 12",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 12",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 13",
+    "title": "Cityscapes 13",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458069282-n7yz0ydh.jpg",
-    "imageAlt": "City & Architecture fine art photograph 13",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 13",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 14",
+    "title": "Cityscapes 14",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458100963-jso00p64.jpg",
-    "imageAlt": "City & Architecture fine art photograph 14",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 14",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 15",
+    "title": "Cityscapes 15",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458100964-wifg3tym.jpg",
-    "imageAlt": "City & Architecture fine art photograph 15",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 15",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 16",
+    "title": "Cityscapes 16",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458100965-f2kg35m7.jpg",
-    "imageAlt": "City & Architecture fine art photograph 16",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 16",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 17",
+    "title": "Cityscapes 17",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458100965-0qcj0qy8.jpg",
-    "imageAlt": "City & Architecture fine art photograph 17",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 17",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 18",
+    "title": "Cityscapes 18",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458100966-fwn92rsd.jpg",
-    "imageAlt": "City & Architecture fine art photograph 18",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 18",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 19",
+    "title": "Cityscapes 19",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458128349-71zrstfb.jpg",
-    "imageAlt": "City & Architecture fine art photograph 19",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 19",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 20",
+    "title": "Cityscapes 20",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458128350-i7ce5ksr.jpg",
-    "imageAlt": "City & Architecture fine art photograph 20",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 20",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 21",
+    "title": "Cityscapes 21",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458148041-opjpaqmh.jpg",
-    "imageAlt": "City & Architecture fine art photograph 21",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 21",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 22",
+    "title": "Cityscapes 22",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458148043-zapmex83.jpg",
-    "imageAlt": "City & Architecture fine art photograph 22",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 22",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 23",
+    "title": "Cityscapes 23",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458148043-j227fwew.jpg",
-    "imageAlt": "City & Architecture fine art photograph 23",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 23",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 24",
+    "title": "Cityscapes 24",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458148044-4nhwu4gx.jpg",
-    "imageAlt": "City & Architecture fine art photograph 24",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 24",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 25",
+    "title": "Cityscapes 25",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458148045-s84tlivi.jpg",
-    "imageAlt": "City & Architecture fine art photograph 25",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 25",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 26",
+    "title": "Cityscapes 26",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458168383-asrkj16x.jpg",
-    "imageAlt": "City & Architecture fine art photograph 26",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 26",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 27",
+    "title": "Cityscapes 27",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458168384-7vsdpak3.jpg",
-    "imageAlt": "City & Architecture fine art photograph 27",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 27",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 28",
+    "title": "Cityscapes 28",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458168385-90u9pnsa.jpg",
-    "imageAlt": "City & Architecture fine art photograph 28",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 28",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 29",
+    "title": "Cityscapes 29",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458168386-cax5o0rc.jpg",
-    "imageAlt": "City & Architecture fine art photograph 29",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 29",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 30",
+    "title": "Cityscapes 30",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458189387-sr8qqhek.jpg",
-    "imageAlt": "City & Architecture fine art photograph 30",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 30",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 31",
+    "title": "Cityscapes 31",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458189388-hqvqqu2d.jpg",
-    "imageAlt": "City & Architecture fine art photograph 31",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 31",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 32",
+    "title": "Cityscapes 32",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458189391-2f8ng6d2.jpg",
-    "imageAlt": "City & Architecture fine art photograph 32",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 32",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 33",
+    "title": "Cityscapes 33",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458189392-s8rys6cv.jpg",
-    "imageAlt": "City & Architecture fine art photograph 33",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 33",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 34",
+    "title": "Cityscapes 34",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458189392-77zvfe67.jpg",
-    "imageAlt": "City & Architecture fine art photograph 34",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 34",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 35",
+    "title": "Cityscapes 35",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458268636-d26dy37v.jpg",
-    "imageAlt": "City & Architecture fine art photograph 35",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 35",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 36",
+    "title": "Cityscapes 36",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458268637-914kiuz9.jpg",
-    "imageAlt": "City & Architecture fine art photograph 36",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 36",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 37",
+    "title": "Cityscapes 37",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458268638-3sacf43o.jpg",
-    "imageAlt": "City & Architecture fine art photograph 37",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 37",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 38",
+    "title": "Cityscapes 38",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458268638-8eu8jmzc.jpg",
-    "imageAlt": "City & Architecture fine art photograph 38",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 38",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 39",
+    "title": "Cityscapes 39",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458300418-onb20j0y.jpg",
-    "imageAlt": "City & Architecture fine art photograph 39",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 39",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 40",
+    "title": "Cityscapes 40",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458300419-9bkjmuls.jpg",
-    "imageAlt": "City & Architecture fine art photograph 40",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 40",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 41",
+    "title": "Cityscapes 41",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458300420-7cdrfai0.jpg",
-    "imageAlt": "City & Architecture fine art photograph 41",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 41",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 42",
+    "title": "Cityscapes 42",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458300421-6fkgd0ie.jpg",
-    "imageAlt": "City & Architecture fine art photograph 42",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 42",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 43",
+    "title": "Cityscapes 43",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458300421-c90lwp7h.jpg",
-    "imageAlt": "City & Architecture fine art photograph 43",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 43",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 44",
+    "title": "Cityscapes 44",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458334182-iu51th5i.jpg",
-    "imageAlt": "City & Architecture fine art photograph 44",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 44",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {
-    "title": "City & Architecture 45",
+    "title": "Cityscapes 45",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458787494-tvt5jwy3.jpg",
-    "imageAlt": "City & Architecture fine art photograph 45",
-    "category": "City & Architecture",
+    "imageAlt": "Cityscapes fine art photograph 45",
+    "category": "Cityscapes",
     "href": "#contact-arch-window"
   },
   {

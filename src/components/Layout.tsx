@@ -70,8 +70,8 @@ export default function Layout() {
               href: "#"
             }
           ]}
-          message="Ready to discuss your next photography session,"
-          messageMuted="or inquire about fine art print availability and architectural commissions."
+          message="For prints, portrait sessions or a project under the stars, get in touch."
+          messageMuted=""
           email="jackhdavis@gmail.com"
           newsletterTitle="Subscribe for print releases & updates"
           newsletterDescription="Receive occasional updates on new gallery collections and limited edition fine art print availability."
