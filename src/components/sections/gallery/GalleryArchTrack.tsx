@@ -113,7 +113,7 @@ const WALL_SCENES = [
     id: "loft",
     name: "Scandinavian Loft Slat Wall",
     icon: Layers,
-    description: "Architectural oak slat wall with natural daylighting and clean aesthetic",
+    description: "Oak slat wall with natural daylighting and clean aesthetic",
     bgSrc: "https://img.b2bpic.net/free-photo/interior-space-decorated-boho-style_23-2150771503.jpg",
     bgAlt: "Interior space decorated in boho style",
     wallBgCss: "bg-[#262626]"
@@ -143,7 +143,7 @@ const AI_WALL_EDITS = [
     name: "🏢 AI Studio Daylight",
     filterCss: "contrast(106%) brightness(108%) saturate(102%)",
     ambientCss: "radial-gradient(circle 480px at 50% 40%, rgba(240, 245, 255, 0.22) 0%, rgba(15, 18, 25, 0.7) 85%)",
-    description: "High-CRI balanced daylight rendering for true-to-life architectural contrast"
+    description: "High-CRI balanced daylight rendering for true-to-life contrast"
   },
   {
     id: "ai-nocturne",
@@ -1060,7 +1060,7 @@ const Lightbox3DModal = ({
               <div className="flex flex-col justify-between border-t border-border bg-card/40 p-6 lg:col-span-4 lg:border-t-0 lg:border-l">
                 <div className="space-y-6 overflow-y-auto pr-1">
                   <div>
-                    <h4 className="font-mono text-xs uppercase tracking-wider text-accent mb-1">Architectural & Print Note</h4>
+                    <h4 className="font-mono text-xs uppercase tracking-wider text-accent mb-1">Fine Art & Print Note</h4>
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       {item.details ?? "High-definition archival photographic work by Jack Davis. Rendered with calibrated dynamic range for fine-art exhibition."}
                     </p>
@@ -1710,7 +1710,7 @@ const GalleryArchTrack = ({
     "Astrophotography",
     "Concerts",
     "Light Painting",
-    "City & Architecture",
+    "Cityscapes",
     "Aerial",
     "Nature & Wildlife",
     "People",
