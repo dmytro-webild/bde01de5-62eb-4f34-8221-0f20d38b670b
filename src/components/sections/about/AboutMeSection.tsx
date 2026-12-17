@@ -1,6 +1,5 @@
-import { useRef, useState, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Sparkles, Camera, MapPin, Award, Layers } from "lucide-react";
+import { ArrowRight, Sparkles, Camera, MapPin, Award } from "lucide-react";
 import Media from "@/components/kit/Media";
 import { useKitMotion } from "@/components/kit/kitMotion";
 
@@ -17,29 +16,8 @@ export default function AboutMeSection({
   subtitle = "Nature Photographer & Astrophotographer",
   description = "I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. I’m drawn to the hour when the last light leaves the mountains and the first stars appear. Some nights I go out for the Milky Way and come home with a photograph of fog."
 }: AboutMeSectionProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
   const reduce = useReducedMotion();
   const kit = useKitMotion();
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) / rect.width - 0.5;
-    const dy = (e.clientY - rect.top) / rect.height - 0.5;
-
-    setTilt({
-      rotX: -dy * 18,
-      rotY: dx * 18,
-      glareX: (dx + 0.5) * 100,
-      glareY: (dy + 0.5) * 100,
-      isHovered: true
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
-  };
 
   const rise = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: "1.5rem" },
@@ -111,63 +89,22 @@ export default function AboutMeSection({
 
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Interactive 3D Portrait Preview Card */}
-          <motion.div {...rise(0.1)} className="lg:col-span-5 [perspective:1200px]">
-            <div
-              ref={cardRef}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              className="relative cursor-pointer select-none group"
-            >
-              <div
-                className="kit-card relative overflow-hidden border border-border bg-card p-4 sm:p-6 transition-all duration-300 ease-out group-hover:border-accent/60 group-hover:shadow-2xl group-hover:shadow-accent/15"
-                style={{
-                  transformStyle: "preserve-3d",
-                  transform: tilt.isHovered
-                    ? `perspective(1000px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(20px)`
-                    : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)",
-                  transition: tilt.isHovered ? "transform 0.1s ease-out" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)"
-                }}
-              >
-                {/* Header metadata */}
-                <div
-                  className="mb-4 flex items-center justify-between text-xs font-mono text-muted-foreground"
-                  style={{ transform: tilt.isHovered ? "translateZ(18px)" : "translateZ(0px)" }}
-                >
-                  <span className="text-accent font-semibold uppercase tracking-wider">Jack Davis // Portrait</span>
-                  <span>From the PNW</span>
-                </div>
+          {/* Static Portrait Photo Card */}
+          <motion.div {...rise(0.1)} className="lg:col-span-5">
+            <div className="kit-card relative overflow-hidden border border-border bg-card p-4 sm:p-6 shadow-xl">
+              {/* Header metadata */}
+              <div className="mb-4 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                <span className="text-accent font-semibold uppercase tracking-wider">Jack Davis // Portrait</span>
+                <span>From the PNW</span>
+              </div>
 
-                {/* Photo frame */}
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/40 border border-border/40">
-                  <Media
-                    src={USER_PHOTO}
-                    alt="Jack Davis Photographer Portrait"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-
-                  {/* Specular glare */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 mix-blend-screen"
-                    style={{
-                      background: `radial-gradient(circle 280px at ${tilt.glareX}% ${tilt.glareY}%, rgba(244, 240, 255, 0.25) 0%, transparent 80%)`
-                    }}
-                  />
-
-                  {/* Floating HUD caption */}
-                  <div
-                    className="absolute bottom-3 left-3 right-3 p-3.5 rounded-[var(--radius)] bg-background/90 backdrop-blur-md border border-border/80 text-foreground transition-transform duration-300"
-                    style={{ transform: tilt.isHovered ? "translateZ(35px)" : "translateZ(0px)" }}
-                  >
-                    <p className="font-mono text-xs font-semibold text-accent uppercase tracking-wider">
-                      Interactive 3D Preview
-                    </p>
-                    <p className="text-xs font-sans text-muted-foreground mt-0.5">
-                      Hover to feel real-time depth tilt & light glare
-                    </p>
-                  </div>
-                </div>
+              {/* Photo frame */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/40 border border-border/40">
+                <Media
+                  src={USER_PHOTO}
+                  alt="Jack Davis Photographer Portrait"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </motion.div>
@@ -204,7 +141,7 @@ export default function AboutMeSection({
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5 p-4 rounded-[var(--radius)] border border-border bg-card/50 backdrop-blur-xs">
+              <div className="flex items-start gap-3.5 p-4 rounded-[var(--radius)] border border-border bg-card/50 backdrop-blur-xs sm:col-span-2">
                 <div className="p-2.5 rounded-md bg-accent/10 text-accent shrink-0">
                   <Award className="size-5" />
                 </div>
@@ -213,16 +150,6 @@ export default function AboutMeSection({
                   <p className="text-xs text-muted-foreground font-sans mt-1">
                     Museum-grade archival prints, each personally hand-signed. You can select from different paper types, border sizes, dimensions, and optional framing. Contact me to book a call where I can briefly discuss bringing your vision to life.
                   </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5 p-4 rounded-[var(--radius)] border border-border bg-card/50 backdrop-blur-xs">
-                <div className="p-2.5 rounded-md bg-accent/10 text-accent shrink-0">
-                  <Layers className="size-5" />
-                </div>
-                <div>
-                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Interactive 3D Experience</h4>
-                  <p className="text-xs text-muted-foreground font-sans mt-1">Explore the full 3D interactive portrait on the landing page.</p>
                 </div>
               </div>
             </div>
@@ -238,7 +165,7 @@ export default function AboutMeSection({
                   alt="Jack Davis"
                   className="size-5 rounded-full object-cover border border-background shrink-0"
                 />
-                <span>View Full About Me & 3D Portrait</span>
+                <span>View Full About Me</span>
                 <ArrowRight className="size-4" />
               </a>
 

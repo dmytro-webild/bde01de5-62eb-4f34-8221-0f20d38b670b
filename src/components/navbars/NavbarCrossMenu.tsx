@@ -83,10 +83,21 @@ const NavbarCrossMenu = ({
   const reduce = useReducedMotion();
   const kit = useKitMotion();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   useMenuDialog(open, panelRef, close);
   const dark = useDarkUnder(logoRef, menuRef);
   const glyph = monogram ?? (Array.from(brand)[0] ?? "").toLowerCase();
@@ -104,6 +115,15 @@ const NavbarCrossMenu = ({
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        className={`fixed top-0 left-0 right-0 z-[75] h-[4.75rem] pointer-events-none transition-all duration-300 ${
+          scrolled && !open
+            ? "bg-background/90 backdrop-blur-md border-b border-border/50 shadow-sm"
+            : "bg-transparent border-b border-transparent shadow-none"
+        }`}
+      />
+
       <a
         ref={logoRef}
         href="#"

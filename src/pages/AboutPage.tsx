@@ -1,4 +1,3 @@
-import { useState, useRef, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Sparkles,
@@ -6,7 +5,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Compass,
-  Eye,
   ShieldCheck
 } from "lucide-react";
 import Media from "@/components/kit/Media";
@@ -14,45 +12,9 @@ import { useKitMotion } from "@/components/kit/kitMotion";
 
 const USER_PHOTO = "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg";
 
-type TiltMode = "dynamic" | "stage" | "extreme";
-type LightingMode = "studio" | "warm" | "astro";
-
 export default function AboutPage() {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tiltMode] = useState<TiltMode>("dynamic");
-  const [lightingMode] = useState<LightingMode>("studio");
-  const [depthExtrusion] = useState<number>(35);
-  const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
   const reduce = useReducedMotion();
   const kit = useKitMotion();
-
-  const handlePointerMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const dx = (e.clientX - rect.left) / rect.width - 0.5;
-    const dy = (e.clientY - rect.top) / rect.height - 0.5;
-
-    const multiplier = tiltMode === "extreme" ? 30 : tiltMode === "stage" ? 14 : 22;
-
-    setTilt({
-      rotX: -dy * multiplier,
-      rotY: dx * multiplier,
-      glareX: (dx + 0.5) * 100,
-      glareY: (dy + 0.5) * 100,
-      isHovered: true
-    });
-  };
-
-  const handlePointerLeave = () => {
-    setTilt({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
-  };
-
-  const glareGradient =
-    lightingMode === "astro"
-      ? `radial-gradient(circle 450px at ${tilt.glareX}% ${tilt.glareY}%, rgba(212, 200, 255, 0.35) 0%, rgba(99, 102, 241, 0.15) 50%, transparent 80%)`
-      : lightingMode === "warm"
-      ? `radial-gradient(circle 450px at ${tilt.glareX}% ${tilt.glareY}%, rgba(251, 146, 60, 0.3) 0%, rgba(244, 63, 94, 0.12) 50%, transparent 80%)`
-      : `radial-gradient(circle 450px at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.3) 0%, rgba(244, 240, 255, 0.08) 50%, transparent 80%)`;
 
   const rise = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: "1.5rem" },
@@ -84,7 +46,7 @@ export default function AboutPage() {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-card/60 backdrop-blur-sm text-xs font-mono tracking-wider uppercase mb-4 text-accent">
               <Sparkles className="size-3.5" />
-              <span>Interactive 3D Artist Profile</span>
+              <span>Artist Profile</span>
             </div>
 
             <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
@@ -115,100 +77,50 @@ export default function AboutPage() {
           </div>
         </motion.div>
 
-        {/* Featured 3D Interactive Photo Section */}
+        {/* Featured Photo Section */}
         <div className="mb-20">
-          {/* Large 3D Interactive Card Stage */}
-          <motion.div {...rise(0.1)} className="max-w-3xl mx-auto [perspective:1400px]">
-            <div
-              ref={cardRef}
-              onMouseMove={handlePointerMove}
-              onMouseLeave={handlePointerLeave}
-              className="relative cursor-pointer select-none group"
-            >
-              <div
-                className="kit-card relative overflow-hidden border border-border bg-card p-5 sm:p-8 shadow-2xl transition-all duration-300 ease-out group-hover:border-accent/80 group-hover:shadow-accent/20"
-                style={{
-                  transformStyle: "preserve-3d",
-                  transform: tilt.isHovered
-                    ? `perspective(1200px) rotateX(${tilt.rotX.toFixed(2)}deg) rotateY(${tilt.rotY.toFixed(2)}deg) translateZ(${depthExtrusion}px) scale(1.01)`
-                    : "perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)",
-                  transition: tilt.isHovered ? "transform 0.1s ease-out" : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)"
-                }}
-              >
-                {/* 3D Metadata Header */}
-                <div
-                  className="mb-4 flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground"
-                  style={{ transform: tilt.isHovered ? `translateZ(${depthExtrusion * 0.8}px)` : "translateZ(0px)" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-accent animate-pulse" />
-                    <span className="text-accent font-bold uppercase tracking-wider">Jack Davis // 3D Interactive Portrait</span>
-                  </div>
-                  <span className="hidden sm:inline-block">Medium Format / 100MP</span>
+          <motion.div {...rise(0.1)} className="max-w-3xl mx-auto">
+            <div className="kit-card relative overflow-hidden border border-border bg-card p-5 sm:p-8 shadow-2xl">
+              {/* Metadata Header */}
+              <div className="mb-4 flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-accent animate-pulse" />
+                  <span className="text-accent font-bold uppercase tracking-wider">Jack Davis // Portrait</span>
                 </div>
+                <span className="hidden sm:inline-block">Medium Format / 100MP</span>
+              </div>
 
-                {/* Main Photo Container */}
-                <div className="relative aspect-[3/4] sm:aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/60 shadow-inner border border-border/40">
-                  <Media
-                    src={USER_PHOTO}
-                    alt="Jack Davis Photographer Portrait"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    style={{
-                      transform: tilt.isHovered
-                        ? `translate3d(${-tilt.rotY * 0.9}px, ${tilt.rotX * 0.9}px, 0) scale(1.06)`
-                        : "translate3d(0,0,0) scale(1)",
-                      transition: tilt.isHovered ? "transform 0.1s ease-out" : "transform 0.6s ease-out"
-                    }}
-                  />
+              {/* Main Photo Container */}
+              <div className="relative aspect-[3/4] sm:aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-image)] bg-black/60 shadow-inner border border-border/40">
+                <Media
+                  src={USER_PHOTO}
+                  alt="Jack Davis Photographer Portrait"
+                  className="h-full w-full object-cover"
+                />
 
-                  {/* Specular Glare & Dynamic Lighting Overlay */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 mix-blend-screen"
-                    style={{
-                      background: glareGradient
-                    }}
-                  />
-
-                  {/* 3D Floating Interactive HUD Element */}
-                  <div
-                    className="absolute top-4 right-4 px-3.5 py-2 rounded-[var(--radius)] bg-background/85 backdrop-blur-md border border-border/80 text-foreground font-mono text-xs transition-transform duration-300 shadow-lg hidden sm:flex items-center gap-2"
-                    style={{ transform: tilt.isHovered ? `translateZ(${depthExtrusion * 1.5}px)` : "translateZ(0px)" }}
-                  >
-                    <Eye className="size-4 text-accent" />
-                    <span>3D Tilt Active: {tilt.rotX.toFixed(0)}° / {tilt.rotY.toFixed(0)}°</span>
+                {/* Bottom Caption Card */}
+                <div className="absolute bottom-4 left-4 right-4 p-4 sm:p-5 rounded-[var(--radius-card)] bg-background/90 backdrop-blur-xl border border-border/80 text-foreground shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-mono text-xs sm:text-sm font-bold text-accent uppercase tracking-wider">
+                      Jack Davis — Master Photographer
+                    </h3>
+                    <p className="text-xs sm:text-sm font-sans text-muted-foreground mt-0.5">
+                      Nature & Astrophotography
+                    </p>
                   </div>
 
-                  {/* 3D Floating Bottom Caption Card */}
-                  <div
-                    className="absolute bottom-4 left-4 right-4 p-4 sm:p-5 rounded-[var(--radius-card)] bg-background/90 backdrop-blur-xl border border-border/80 text-foreground shadow-2xl transition-transform duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    style={{ transform: tilt.isHovered ? `translateZ(${depthExtrusion * 1.4}px)` : "translateZ(0px)" }}
-                  >
-                    <div>
-                      <h3 className="font-mono text-xs sm:text-sm font-bold text-accent uppercase tracking-wider">
-                        Jack Davis — Master Photographer
-                      </h3>
-                      <p className="text-xs sm:text-sm font-sans text-muted-foreground mt-0.5">
-                        Nature & Astrophotography
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-accent/15 border border-accent/40 text-accent font-mono text-xs font-semibold uppercase">
-                        Signed Edition
-                      </span>
-                    </div>
+                  <div className="shrink-0 flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-accent/15 border border-accent/40 text-accent font-mono text-xs font-semibold uppercase">
+                      Signed Edition
+                    </span>
                   </div>
                 </div>
+              </div>
 
-                {/* 3D Footer Badge */}
-                <div
-                  className="mt-4 flex items-center justify-between text-xs font-mono text-muted-foreground"
-                  style={{ transform: tilt.isHovered ? `translateZ(${depthExtrusion * 0.7}px)` : "translateZ(0px)" }}
-                >
-                  <span>© 2026 Jack Davis Photography</span>
-                  <span className="text-accent font-medium">Hover & drag to rotate in 3D</span>
-                </div>
+              {/* Footer Badge */}
+              <div className="mt-4 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                <span>© 2026 Jack Davis Photography</span>
+                <span className="text-accent font-medium">Pacific Northwest & Taiwan</span>
               </div>
             </div>
           </motion.div>
