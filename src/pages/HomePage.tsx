@@ -58,7 +58,7 @@ export default function HomePage() {
                   <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
                     Inquire for pricing and shipping
                   </a>
-                  . Please include the photograph, preferred size and delivery destination. I’ll reply with a personal quote.
+                  . Please include the photograph, preferred size and delivery destination. Every piece is personally hand-signed by Jack Davis and delivered with a personal quote.
                 </>
               )
             },
@@ -68,15 +68,15 @@ export default function HomePage() {
             },
             {
               title: "Are your gallery prints limited edition?",
-              description: "Selected landscape prints are released in limited runs to ensure exclusivity, and each arrives with a signed certificate of authenticity."
+              description: "Selected landscape prints are released in limited runs to ensure exclusivity; each piece is printed on archival museum paper, personally hand-signed by Jack, and accompanied by a certificate of authenticity."
             },
             {
-              title: "How do I book a portrait session?",
-              description: "Please share your preferred date and location through the contact form. I’ll reply with availability and a personal quote."
+              title: "How do I book a shoot or commission a custom photograph?",
+              description: "Whether you wish to book a session or commission a custom photograph—capturing a special person, meaningful place, or unique personal idea to be preserved as a high-quality print—please share your vision through the contact form. I’ll reply with availability and a personal quote."
             },
             {
               title: "When will I receive my final digital gallery?",
-              description: "Edited digital galleries for portrait sessions are typically delivered within two to three weeks of the shoot date."
+              description: "Edited digital galleries for photography sessions are typically delivered within two to three weeks of the shoot date."
             }
           ]}
         />
@@ -84,10 +84,10 @@ export default function HomePage() {
 
       <div id="contact-arch-window" data-webild-section="ContactArchWindow" data-webild-section-id="ContactArchWindow-1" data-section="contact-arch-window">
         <ContactArchWindow
-          title="Discuss your project or print inquiry"
+          title="Book a shoot or commission a custom photograph"
           description={
             <>
-              Ready to collaborate? Reach out to discuss your upcoming photography session or{" "}
+              Ready to collaborate? Reach out to book a photo session, or commission a custom photograph to capture a special person, place, or idea and preserve it as a fine art print. You may also{" "}
               <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
                 inquire for pricing and shipping
               </a>.
@@ -95,7 +95,7 @@ export default function HomePage() {
           }
           email="jackhdavis@gmail.com"
           projectTypes={[
-            "Landscape Commission",
+            "Custom Photo Commission",
             "Portrait Session",
             "Astrophotography Project",
             "Fine Art Print Inquiry"

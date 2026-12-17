@@ -1064,6 +1064,10 @@ const Lightbox3DModal = ({
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       {item.details ?? "High-definition archival photographic work by Jack Davis. Rendered with calibrated dynamic range for fine-art exhibition."}
                     </p>
+                    <p className="mt-2.5 flex items-center gap-2 rounded-lg border border-accent/20 bg-accent/10 p-2.5 font-mono text-xs text-foreground/90">
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-accent" />
+                      <span>Each fine art print is museum-quality, individually inspected, and personally hand-signed by Jack Davis.</span>
+                    </p>
                   </div>
 
                   <div>
