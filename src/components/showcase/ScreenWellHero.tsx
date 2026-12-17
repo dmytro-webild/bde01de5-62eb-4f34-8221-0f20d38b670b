@@ -8,7 +8,8 @@ import { FilmWaves, waveGlsl } from "@/components/kit/filmWaves";
 import { frameBudget } from "@/components/kit/frameBudget";
 import Subtitle3D from "@/components/ui/Subtitle3D";
 import { HERO_SCREENS } from "@/data/galleryData";
-import { getImageVariant } from "@/utils/imageUtils";
+import { getImageVariant, getOriginalUrl } from "@/utils/imageUtils";
+import Media from "@/components/kit/Media";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -152,7 +153,21 @@ const ScreenWellHero = ({
         t = new THREE.VideoTexture(video);
       } else {
         const optimizedSrc = getImageVariant(src, isMobile ? 400 : 800, "webp");
-        t = textureLoader.load(optimizedSrc);
+        t = textureLoader.load(
+          optimizedSrc,
+          undefined,
+          undefined,
+          () => {
+            const orig = getOriginalUrl(src);
+            if (orig && orig !== optimizedSrc) {
+              textureLoader.load(orig, (fallbackTex) => {
+                fallbackTex.colorSpace = THREE.SRGBColorSpace;
+                t.image = fallbackTex.image;
+                t.needsUpdate = true;
+              });
+            }
+          }
+        );
       }
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -423,8 +438,8 @@ const ScreenWellHero = ({
         <div ref={canvasHostRef} className="absolute inset-0" />
         {hasContextLost && (
           <div className="absolute inset-0 bg-neutral-950 flex items-center justify-center">
-            <img
-              src={getImageVariant(screens[0] || DEFAULT_SCREENS[0], 1600, "webp")}
+            <Media
+              src={screens[0] || DEFAULT_SCREENS[0]}
               alt={title}
               className="h-full w-full object-cover opacity-60 filter blur-[1px]"
             />

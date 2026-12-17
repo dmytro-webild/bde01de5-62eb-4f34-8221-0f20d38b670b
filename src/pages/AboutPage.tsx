@@ -51,9 +51,11 @@ export default function AboutPage() {
             </div>
 
             <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
-              <img
+              <Media
                 src={USER_PHOTO}
                 alt="Jack Davis Face Avatar"
+                loading="lazy"
+                decoding="async"
                 className="size-16 sm:size-20 rounded-full object-cover border-2 border-accent/80 shadow-lg ring-4 ring-accent/15"
               />
               <div>

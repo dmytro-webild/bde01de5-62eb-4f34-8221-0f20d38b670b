@@ -540,7 +540,7 @@ const Lightbox3DModal = ({
                     <div className={cn("relative transition-colors duration-300", frameStyle.matClass)}>
                       <div className="relative overflow-hidden shadow-inner bg-black">
                         <Media
-                          src={getImageVariant(item.imageSrc, 800, "webp")}
+                          src={getImageVariant(item.imageSrc, 2000, "webp")}
                           alt={item.imageAlt ?? item.title}
                           className="w-full object-contain transition-all duration-500 max-h-[48vh]"
                           style={{ filter: aiEdit.filterCss }}
@@ -733,7 +733,7 @@ const Lightbox3DModal = ({
                 >
                   <div className="relative overflow-hidden rounded-[var(--radius-image)] border-2 border-border bg-black shadow-2xl shadow-black/80">
                     <Media
-                      src={getImageVariant(item.imageSrc, 800, "webp")}
+                      src={getImageVariant(item.imageSrc, 2000, "webp")}
                       alt={item.imageAlt ?? item.title}
                       className="max-h-[58vh] w-full object-contain"
                     />
@@ -1452,8 +1452,8 @@ const GalleryArchTrack = ({
         />
       </div>
 
-      {/* Viewport Modes */}
-      {viewMode === "liquid" && (
+      {/* Viewport Modes: strictly unmount Lens View when Grid View is active and vice versa */}
+      {viewMode === "liquid" ? (
         <div className="mx-auto w-[96vw] max-w-full lg:w-full lg:max-w-[1400px] px-0">
           <LiquidGlassCarousel
             items={filteredItems.map((item) => ({
@@ -1470,9 +1470,9 @@ const GalleryArchTrack = ({
             }}
           />
         </div>
-      )}
+      ) : null}
 
-      {viewMode === "grid" && (
+      {viewMode === "grid" ? (
         <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
           {/* Squarespace-style flat photography grid */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6 lg:gap-6">
@@ -1516,7 +1516,7 @@ const GalleryArchTrack = ({
             )}
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Photo Inspection & Wall Stager Modal */}
       {inspectedItem && (

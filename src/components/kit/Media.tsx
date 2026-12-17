@@ -1,11 +1,11 @@
 import { useEffect, type ComponentProps } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { isVideoSrc, localMediaSrc, srcSetFor } from "@/components/kit/mediaSrc";
-import { getImageVariant } from "@/utils/imageUtils";
+import { getImageVariant, handleImageError } from "@/utils/imageUtils";
 import { queueEarlyImages } from "@/components/kit/earlyImages";
 import "@/components/kit/videoPlayback";
 
-const IMAGE_ONLY = ["alt", "onLoad", "srcSet", "sizes", "loading", "decoding", "fetchPriority"];
+const IMAGE_ONLY = ["alt", "onLoad", "onError", "srcSet", "sizes", "loading", "decoding", "fetchPriority"];
 
 const toVideo = (props: { alt?: string; onLoad?: unknown }) => {
   const rest: Record<string, unknown> = { ...props };
@@ -13,21 +13,25 @@ const toVideo = (props: { alt?: string; onLoad?: unknown }) => {
   return { ...rest, "aria-label": props.alt || undefined, onLoadedData: props.onLoad, autoPlay: true, muted: true, loop: true, playsInline: true };
 };
 
-const withSrcSet = <P extends { src?: string; srcSet?: string; sizes?: string }>(props: P): P => {
+const withSrcSet = <P extends { src?: string; srcSet?: string; sizes?: string; onError?: (e: React.SyntheticEvent<HTMLImageElement>) => void }>(props: P): P => {
   let src = props.src;
-  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
-    src = getImageVariant(src, 400, "webp");
+  if (src && !isVideoSrc(src) && !src.includes("wsrv.nl")) {
+    src = getImageVariant(src, 800, "webp");
   }
   const srcSet = props.srcSet || srcSetFor(src);
   const sizes = props.sizes ?? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
-  return srcSet ? { ...props, src, srcSet, sizes } : { ...props, src };
+  const handleErr = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    props.onError?.(e);
+    handleImageError(e);
+  };
+  return srcSet ? { ...props, src, srcSet, sizes, onError: handleErr } : { ...props, src, onError: handleErr };
 };
 
 export default function Media(original: ComponentProps<"img">) {
   useEffect(queueEarlyImages, []);
   let src = original.src;
-  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
-    src = getImageVariant(src, 400, "webp");
+  if (src && !isVideoSrc(src) && !src.includes("wsrv.nl")) {
+    src = getImageVariant(src, 800, "webp");
   }
   const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(src) };
   if (!isVideoSrc(props.src)) return <img data-webild-media="" {...withSrcSet(props)} />;
@@ -37,8 +41,8 @@ export default function Media(original: ComponentProps<"img">) {
 export function MotionMedia(original: HTMLMotionProps<"img">) {
   useEffect(queueEarlyImages, []);
   let src = original.src;
-  if (src && /uploaded-.*\.jpg$/i.test(src.trim())) {
-    src = getImageVariant(src, 400, "webp");
+  if (src && !isVideoSrc(src) && !src.includes("wsrv.nl")) {
+    src = getImageVariant(src, 800, "webp");
   }
   const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(src) };
   if (!isVideoSrc(props.src)) return <motion.img data-webild-media="" {...withSrcSet(props)} />;
