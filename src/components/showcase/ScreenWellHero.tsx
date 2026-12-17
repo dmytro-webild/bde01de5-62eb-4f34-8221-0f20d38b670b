@@ -117,7 +117,7 @@ const ScreenWellHero = ({
     if (bg.startsWith("rgb(")) tone.setStyle(bg);
 
     const budget = frameBudget();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(tone, 1);
     host.appendChild(renderer.domElement);
@@ -152,7 +152,7 @@ const ScreenWellHero = ({
         videos.push(video);
         t = new THREE.VideoTexture(video);
       } else {
-        const optimizedSrc = getImageVariant(src, isMobile ? 400 : 800, "webp");
+        const optimizedSrc = getImageVariant(src, isMobile ? 600 : 800, "webp");
         t = textureLoader.load(
           optimizedSrc,
           undefined,

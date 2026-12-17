@@ -251,7 +251,8 @@ const FlatGridCard = ({
       {/* Photo Image Frame with natural proportions */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
         <Media
-          src={getImageVariant(item.imageSrc, 400, "webp")}
+          src={getImageVariant(item.imageSrc, 800, "webp")}
+          sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc((min(100vw, 1200px) - 3rem) / 2), (max-width: 1279px) calc((min(100vw, 1200px) - 4rem) / 3), 550px"
           alt={item.imageAlt ?? item.title}
           loading="lazy"
           decoding="async"
@@ -540,7 +541,7 @@ const Lightbox3DModal = ({
                     <div className={cn("relative transition-colors duration-300", frameStyle.matClass)}>
                       <div className="relative overflow-hidden shadow-inner bg-black">
                         <Media
-                          src={getImageVariant(item.imageSrc, 2000, "webp")}
+                          src={getImageVariant(item.imageSrc, 2000, "webp", 90)}
                           alt={item.imageAlt ?? item.title}
                           className="w-full object-contain transition-all duration-500 max-h-[48vh]"
                           style={{ filter: aiEdit.filterCss }}
@@ -733,7 +734,7 @@ const Lightbox3DModal = ({
                 >
                   <div className="relative overflow-hidden rounded-[var(--radius-image)] border-2 border-border bg-black shadow-2xl shadow-black/80">
                     <Media
-                      src={getImageVariant(item.imageSrc, 2000, "webp")}
+                      src={getImageVariant(item.imageSrc, 2000, "webp", 90)}
                       alt={item.imageAlt ?? item.title}
                       className="max-h-[58vh] w-full object-contain"
                     />

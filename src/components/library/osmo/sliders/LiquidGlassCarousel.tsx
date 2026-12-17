@@ -234,14 +234,14 @@ export const LiquidGlassCarousel = ({
         setWebglFailed(true);
         return undefined;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.0 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
       renderer.setSize(W, H, false);
       renderer.setClearColor(toColor(backgroundOf(wrapper), "#0f0f12"), 1);
       const scene = new THREE.Scene();
       const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -100, 100);
       camera.position.z = 10;
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-      const sources: { tex: THREE.Texture | null; aspect: number; loading?: boolean }[] = items.map(() => ({ tex: null, aspect: 1, loading: false }));
+      const sources: { tex: THREE.Texture | null; aspect: number; loading?: boolean; loadedW?: number }[] = items.map(() => ({ tex: null, aspect: 1, loading: false, loadedW: 0 }));
       const loader = new THREE.TextureLoader();
       loader.setCrossOrigin("anonymous");
       let disposed = false;
@@ -261,17 +261,22 @@ export const LiquidGlassCarousel = ({
         return { w, h };
       };
 
-      const fitToPanel = (image: HTMLImageElement) => {
-        const targetH = narrow ? Math.min(H - 110, window.innerHeight * 0.70) : Math.min(H - 130, window.innerHeight * 0.75);
-        const cap = Math.min(1024, Math.round(targetH * Math.min(window.devicePixelRatio || 1, 1.5)));
-        const height = image.naturalHeight || image.height;
-        const width = image.naturalWidth || image.width;
-        if (!height || height <= cap) return image;
-        const scaled = document.createElement("canvas");
-        scaled.width = Math.max(1, Math.round(width * (cap / height)));
-        scaled.height = cap;
-        scaled.getContext("2d")?.drawImage(image, 0, 0, scaled.width, scaled.height);
-        return scaled;
+      const getFullSharpnessWidth = (displayedCssWidth: number, dprVal: number): number => {
+        const targetPx = Math.ceil(displayedCssWidth * Math.min(dprVal, 2.0));
+        if (targetPx <= 800) return 800;
+        if (targetPx <= 1200) return 1200;
+        if (targetPx <= 1600) return 1600;
+        return 2000;
+      };
+
+      const getTextureWidth = (displayedCssWidth: number, dprVal: number, isCurrent: boolean): number => {
+        const fullW = getFullSharpnessWidth(displayedCssWidth, dprVal);
+        if (isCurrent) return fullW;
+        if (fullW === 800) return 400;
+        if (fullW === 1200) return 800;
+        if (fullW === 1600) return 1200;
+        if (fullW === 2000) return 1600;
+        return 800;
       };
 
       const slotWidth = (index: number) => {
@@ -327,11 +332,11 @@ export const LiquidGlassCarousel = ({
       let snapped = false;
       let lastCenter = -1;
 
-      const loadTextureForIndex = (i: number) => {
+      const loadTextureForIndex = (i: number, targetW: number) => {
         if (i < 0 || i >= total) return;
-        if (sources[i].tex || sources[i].loading) return;
+        if ((sources[i].tex && (sources[i].loadedW ?? 0) >= targetW) || sources[i].loading) return;
         sources[i].loading = true;
-        const imgUrl = getImageVariant(items[i].image, narrow ? 400 : 800, "webp");
+        const imgUrl = getImageVariant(items[i].image, targetW, "webp", 85);
         loader.load(
           imgUrl,
           (tex) => {
@@ -343,14 +348,23 @@ export const LiquidGlassCarousel = ({
             const img = tex.image as HTMLImageElement;
             if (!img || !img.naturalWidth || !img.naturalHeight) return;
             sources[i].aspect = img.naturalWidth / img.naturalHeight;
-            tex.image = fitToPanel(img) as HTMLImageElement;
             tex.minFilter = THREE.LinearFilter;
             tex.magFilter = THREE.LinearFilter;
             tex.generateMipmaps = false;
-            tex.anisotropy = Math.min(maxAnisotropy, 2);
+            tex.anisotropy = Math.min(maxAnisotropy, 4);
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.needsUpdate = true;
+
+            if (sources[i].tex) {
+              sources[i].tex!.dispose();
+            }
             sources[i].tex = tex;
+            sources[i].loadedW = targetW;
+
+            pool.forEach((p) => {
+              if (p.srcIndex === i) p.bound = false;
+            });
+
             recomputeTotal();
             if (!userInteracted) {
               scroll = centerForIndex(0);
@@ -370,14 +384,22 @@ export const LiquidGlassCarousel = ({
                 const img = fallbackTex.image as HTMLImageElement;
                 if (!img || !img.naturalWidth || !img.naturalHeight) return;
                 sources[i].aspect = img.naturalWidth / img.naturalHeight;
-                fallbackTex.image = fitToPanel(img) as HTMLImageElement;
                 fallbackTex.minFilter = THREE.LinearFilter;
                 fallbackTex.magFilter = THREE.LinearFilter;
                 fallbackTex.generateMipmaps = false;
-                fallbackTex.anisotropy = Math.min(maxAnisotropy, 2);
+                fallbackTex.anisotropy = Math.min(maxAnisotropy, 4);
                 fallbackTex.colorSpace = THREE.SRGBColorSpace;
                 fallbackTex.needsUpdate = true;
+
+                if (sources[i].tex) {
+                  sources[i].tex!.dispose();
+                }
                 sources[i].tex = fallbackTex;
+                sources[i].loadedW = targetW;
+
+                pool.forEach((p) => {
+                  if (p.srcIndex === i) p.bound = false;
+                });
                 recomputeTotal();
               });
             }
@@ -388,15 +410,22 @@ export const LiquidGlassCarousel = ({
       const updateActiveTextures = (centerIdx: number) => {
         const windowRadius = 2;
         const activeIndices = new Set<number>();
+        const currentDpr = Math.min(window.devicePixelRatio || 1, 2.0);
+
         for (let offset = -windowRadius; offset <= windowRadius; offset++) {
           const idx = ((centerIdx + offset) % total + total) % total;
           activeIndices.add(idx);
-          loadTextureForIndex(idx);
+          const isCurrent = offset === 0;
+          const aspect = sources[idx]?.aspect || 1.5;
+          const dim = getItemDimensions(aspect);
+          const neededW = getTextureWidth(dim.w, currentDpr, isCurrent);
+          loadTextureForIndex(idx, neededW);
         }
         sources.forEach((s, i) => {
           if (s.tex && !activeIndices.has(i)) {
             s.tex.dispose();
             s.tex = null;
+            s.loadedW = 0;
             pool.forEach((p) => {
               if (p.srcIndex === i) p.bound = false;
             });
@@ -765,12 +794,14 @@ export const LiquidGlassCarousel = ({
         if (!nextW || !nextH) return;
         W = nextW;
         H = nextH;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
         renderer.setSize(W, H, false);
         widenCamera();
         rt.setSize(wideW(), bufferH());
         lensUniforms.uInner.value = bufferW() / wideW();
         narrow = W < narrowBreakpoint;
         applyLook();
+        if (lastCenter >= 0) updateActiveTextures(lastCenter);
       };
       const resizeObserver = new ResizeObserver(onResize);
       resizeObserver.observe(mount);
