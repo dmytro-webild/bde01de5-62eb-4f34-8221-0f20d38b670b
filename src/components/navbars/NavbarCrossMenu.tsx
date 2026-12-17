@@ -169,7 +169,7 @@ const NavbarCrossMenu = ({
               <ul className="flex flex-col items-start">
                 {navItems.map((item, i) => {
                   const isAbout = item.name.toLowerCase().includes("about");
-                  const avatarSrc = item.avatar || (isAbout ? "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797436640359-vkeae38c.png" : undefined);
+                  const avatarSrc = item.avatar || (isAbout ? "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg" : undefined);
                   return (
                     <li key={`${i}-${item.href}`}>
                       <a href={item.href} onClick={close} className="block py-[0.1em] group">

@@ -31,8 +31,8 @@ export default function Layout() {
               href: "/#contact-arch-window"
             }
           ]}
-          contactLabel="jack@davisphoto.com"
-          contactHref="mailto:jack@davisphoto.com"
+          contactLabel="jackhdavis@gmail.com"
+          contactHref="mailto:jackhdavis@gmail.com"
           socials={[
             {
               label: "Instagram",
@@ -72,7 +72,7 @@ export default function Layout() {
           ]}
           message="Ready to discuss your next photography session,"
           messageMuted="or inquire about fine art print availability and architectural commissions."
-          email="jack@davisphoto.com"
+          email="jackhdavis@gmail.com"
           newsletterTitle="Subscribe for print releases & updates"
           newsletterDescription="Receive occasional updates on new gallery collections and limited edition fine art print availability."
           submitText="Subscribe"

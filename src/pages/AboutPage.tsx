@@ -15,7 +15,7 @@ import {
 import Media from "@/components/kit/Media";
 import { useKitMotion } from "@/components/kit/kitMotion";
 
-const USER_PHOTO = "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797436640359-vkeae38c.png";
+const USER_PHOTO = "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg";
 
 type TiltMode = "dynamic" | "stage" | "extreme";
 type LightingMode = "studio" | "warm" | "astro";
