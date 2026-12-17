@@ -3,9 +3,6 @@ import { motion, useReducedMotion } from "motion/react";
 import {
   Sparkles,
   Camera,
-  Rotate3d,
-  Sliders,
-  Sun,
   ArrowRight,
   ArrowLeft,
   Compass,
@@ -22,9 +19,9 @@ type LightingMode = "studio" | "warm" | "astro";
 
 export default function AboutPage() {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [tiltMode, setTiltMode] = useState<TiltMode>("dynamic");
-  const [lightingMode, setLightingMode] = useState<LightingMode>("studio");
-  const [depthExtrusion, setDepthExtrusion] = useState<number>(35);
+  const [tiltMode] = useState<TiltMode>("dynamic");
+  const [lightingMode] = useState<LightingMode>("studio");
+  const [depthExtrusion] = useState<number>(35);
   const [tilt, setTilt] = useState({ rotX: 0, rotY: 0, glareX: 50, glareY: 50, isHovered: false });
   const reduce = useReducedMotion();
   const kit = useKitMotion();
@@ -120,85 +117,8 @@ export default function AboutPage() {
 
         {/* Featured 3D Interactive Photo Section */}
         <div className="mb-20">
-          <motion.div {...rise(0.1)} className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="text-[length:var(--text-h2)] font-[family-name:var(--font-heading)] font-[var(--heading-weight)] tracking-[var(--heading-tracking)]">
-              3D Interactive Portrait
-            </h2>
-            <p className="text-sm font-sans text-muted-foreground mt-2">
-              Move your cursor or drag across the card to experience real-time 3D depth tilt, specular reflections, and multi-layer parallax.
-            </p>
-          </motion.div>
-
-          {/* Interactive Controls Bar */}
-          <motion.div {...rise(0.15)} className="max-w-4xl mx-auto mb-6 p-4 rounded-[var(--radius-card)] bg-card border border-border backdrop-blur-md flex flex-wrap items-center justify-between gap-4 shadow-xs">
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <span className="flex items-center gap-1.5 text-accent font-semibold uppercase">
-                <Rotate3d className="size-4" />
-                <span>3D Mode:</span>
-              </span>
-
-              {(["dynamic", "stage", "extreme"] as TiltMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setTiltMode(mode)}
-                  className={`px-3 py-1.5 rounded-[var(--radius-button)] border transition-all uppercase cursor-pointer ${
-                    tiltMode === mode
-                      ? "bg-accent text-accent-foreground border-accent font-semibold"
-                      : "bg-background/60 border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <span className="flex items-center gap-1.5 text-accent font-semibold uppercase">
-                <Sun className="size-4" />
-                <span>Light FX:</span>
-              </span>
-
-              {(["studio", "warm", "astro"] as LightingMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setLightingMode(mode)}
-                  className={`px-3 py-1.5 rounded-[var(--radius-button)] border transition-all uppercase cursor-pointer ${
-                    lightingMode === mode
-                      ? "bg-accent text-accent-foreground border-accent font-semibold"
-                      : "bg-background/60 border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3 text-xs font-mono">
-              <span className="flex items-center gap-1.5 text-accent font-semibold uppercase">
-                <Sliders className="size-4" />
-                <span>Depth:</span>
-              </span>
-              {[20, 35, 55].map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDepthExtrusion(d)}
-                  className={`px-2.5 py-1 rounded-md border transition-all cursor-pointer ${
-                    depthExtrusion === d
-                      ? "bg-accent/20 text-accent border-accent font-bold"
-                      : "bg-background/40 border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {d}px
-                </button>
-              ))}
-            </div>
-          </motion.div>
-
           {/* Large 3D Interactive Card Stage */}
-          <motion.div {...rise(0.2)} className="max-w-3xl mx-auto [perspective:1400px]">
+          <motion.div {...rise(0.1)} className="max-w-3xl mx-auto [perspective:1400px]">
             <div
               ref={cardRef}
               onMouseMove={handlePointerMove}
