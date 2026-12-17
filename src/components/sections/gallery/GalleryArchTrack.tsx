@@ -1425,7 +1425,7 @@ const GalleryArchTrack = ({
       id="gallery"
       data-scene
       aria-label={ariaLabel ?? title}
-      className={cn("relative bg-background text-foreground py-[var(--section-space)]", className)}
+      className={cn("relative text-foreground pt-[clamp(3rem,6svh,5rem)] pb-[var(--section-space)] bg-[linear-gradient(to_bottom,transparent_0,var(--background)_30svh,var(--background)_100%)]", className)}
     >
       <div className="mx-auto w-[var(--container)] px-0">
         <Heading

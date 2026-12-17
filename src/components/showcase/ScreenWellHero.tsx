@@ -372,12 +372,28 @@ const ScreenWellHero = ({
 
       if (!lost) renderer.render(scene, camera);
 
-      // 3. Ring fades and dims smoothly into page background in last ~30% (p: 0.7 -> 1.0)
-      const pFade = range(p, 0.7, 1.0);
-      const fadeOpacity = pFade.toFixed(3);
-      if (fadeRef.current && fadeOpacity !== lastFadeOpacity) {
-        lastFadeOpacity = fadeOpacity;
-        fadeRef.current.style.opacity = fadeOpacity;
+      // 3. Tie ring fade-out to gallery position: ring stays at least 70% visible (fade opacity <= 0.3)
+      // until 'Selected Works' heading reaches center of viewport, then fades completely to 0 as gallery covers it.
+      let targetFadeOpacity = 0;
+      const headingEl = document.querySelector("#gallery h2") || document.getElementById("gallery");
+      const targetCenter = window.innerHeight * 0.5;
+
+      if (headingEl) {
+        const headingTop = headingEl.getBoundingClientRect().top;
+        if (headingTop > targetCenter) {
+          targetFadeOpacity = p * 0.3;
+        } else {
+          const coverProgress = clamp01((targetCenter - headingTop) / (window.innerHeight * 0.4));
+          targetFadeOpacity = 0.3 + coverProgress * 0.7;
+        }
+      } else {
+        targetFadeOpacity = p <= 0.85 ? p * 0.3 : 0.3 + range(p, 0.85, 1.0) * 0.7;
+      }
+
+      const fadeOpacityStr = targetFadeOpacity.toFixed(3);
+      if (fadeRef.current && fadeOpacityStr !== lastFadeOpacity) {
+        lastFadeOpacity = fadeOpacityStr;
+        fadeRef.current.style.opacity = fadeOpacityStr;
       }
 
       raf = requestAnimationFrame(tick);
