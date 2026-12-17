@@ -102,7 +102,7 @@ export default function AboutPage() {
                 <div className="absolute bottom-4 left-4 right-4 p-4 sm:p-5 rounded-[var(--radius-card)] bg-background/90 backdrop-blur-xl border border-border/80 text-foreground shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="font-mono text-xs sm:text-sm font-bold text-accent uppercase tracking-wider">
-                      Jack Davis — Master Photographer
+                      Jack Davis — Photographer
                     </h3>
                     <p className="text-xs sm:text-sm font-sans text-muted-foreground mt-0.5">
                       Nature & Astrophotography
