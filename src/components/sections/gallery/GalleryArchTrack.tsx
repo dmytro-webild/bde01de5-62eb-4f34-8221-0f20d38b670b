@@ -1141,7 +1141,7 @@ const OwnerAuthModal = ({
       setPasscode("");
       onSuccess();
     } else {
-      setError("Incorrect owner passcode. Try 'owner' or '1234'.");
+      setError("Incorrect owner passcode.");
     }
   };
 
@@ -1183,16 +1183,12 @@ const OwnerAuthModal = ({
                 setPasscode(e.target.value);
                 if (error) setError("");
               }}
-              placeholder="Enter passcode (e.g. owner)"
+              placeholder="Enter owner passcode"
               autoFocus
               className="w-full rounded-xl border border-white/20 bg-black/60 px-4 py-2.5 font-mono text-sm text-white placeholder-zinc-500 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all"
             />
-            {error ? (
+            {error && (
               <p className="mt-1.5 font-mono text-xs text-rose-400">{error}</p>
-            ) : (
-              <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
-                Default owner passcode: <code className="text-amber-300 bg-white/5 px-1 py-0.5 rounded">owner</code>
-              </p>
             )}
           </div>
 
