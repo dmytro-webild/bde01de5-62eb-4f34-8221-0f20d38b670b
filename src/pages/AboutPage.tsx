@@ -305,7 +305,7 @@ export default function AboutPage() {
                 The Wilderness Vision
               </h3>
               <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-                Traveling to remote high-altitude ridges and coastal headlands before dawn allows me to capture rare, undisturbed atmosphere. My work balances the stillness of ancient landscapes with dynamic astronomical phenomena.
+                I’m from the Pacific Northwest and currently enjoying an extended stay in Taiwan, getting to know the island through my camera. Traveling to remote high-altitude ridges and coastal headlands before dawn allows me to capture rare, undisturbed atmosphere. My work balances the stillness of ancient landscapes with dynamic astronomical phenomena.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-border font-mono text-xs text-accent">
