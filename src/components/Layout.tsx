@@ -19,7 +19,7 @@ export default function Layout() {
               href: "/about"
             },
             {
-              name: "Pricing",
+              name: "Prints & Pricing",
               href: "/#contact-arch-window"
             },
             {
@@ -36,15 +36,7 @@ export default function Layout() {
           socials={[
             {
               label: "Instagram",
-              href: "#"
-            },
-            {
-              label: "Behance",
-              href: "#"
-            },
-            {
-              label: "LinkedIn",
-              href: "#"
+              href: "https://www.instagram.com/jackhdavis"
             }
           ]}
           introDelay={1.2}
@@ -58,16 +50,8 @@ export default function Layout() {
           brand="Jack Davis Photography"
           socials={[
             {
-              text: "IG",
-              href: "#"
-            },
-            {
-              text: "TW",
-              href: "#"
-            },
-            {
-              text: "LI",
-              href: "#"
+              text: "Instagram",
+              href: "https://www.instagram.com/jackhdavis"
             }
           ]}
           message="For hand-signed fine art prints, shoot bookings, or custom photo commissions, get in touch."
@@ -86,7 +70,7 @@ export default function Layout() {
               href: "/about"
             },
             {
-              text: "Packages",
+              text: "Prints & Pricing",
               href: "/#contact-arch-window"
             },
             {
