@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ChevronLeft, ChevronRight, Frame } from "lucide-react";
+import Media from "@/components/kit/Media";
 import { getImageVariant } from "@/utils/imageUtils";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
@@ -190,6 +191,7 @@ export const LiquidGlassCarousel = ({
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const goRef = useRef<(step: number) => void>(() => {});
   const [canvasOn, setCanvasOn] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -207,7 +209,6 @@ export const LiquidGlassCarousel = ({
     const narrowBreakpoint = 768;
     const repeats = 4;
     const ease = 0.09;
-    const wheelSpeed = 1.4;
     const dragSpeed = 1.6;
     const touchSpeed = 1;
     const touchEase = 0.22;
@@ -230,6 +231,7 @@ export const LiquidGlassCarousel = ({
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, canvas: mount });
       } catch {
+        setWebglFailed(true);
         return undefined;
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.0 : 1.5));
@@ -538,16 +540,34 @@ export const LiquidGlassCarousel = ({
         if (!Number.isFinite(lastPointerX)) return;
         setHover(rectOf(lastPointerX, lastPointerY) !== null);
       };
+      let wheelLastTime = 0;
       const onWheel = (e: WheelEvent) => {
         if (wheel === "off") return;
-        const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-        if (wheel === "horizontal" && !sideways) return;
+        if (!pointerInside) return;
         e.preventDefault();
         userInteracted = true;
-        target += (sideways ? e.deltaX : e.deltaY) * wheelSpeed;
-        lastInput = performance.now();
-        snapped = false;
+        const now = performance.now();
+        if (now - wheelLastTime > 120) {
+          wheelLastTime = now;
+          const dy = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (dy > 0) {
+            goRef.current(1);
+          } else if (dy < 0) {
+            goRef.current(-1);
+          }
+        }
       };
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goRef.current(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goRef.current(1);
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
       const onPointerDown = (e: PointerEvent) => {
         suppressClick = false;
         if (dragging) return;
@@ -741,6 +761,7 @@ export const LiquidGlassCarousel = ({
         cancelAnimationFrame(raf);
         resizeObserver.disconnect();
         viewObserver.disconnect();
+        window.removeEventListener("keydown", onKeyDown);
         mount.removeEventListener("webglcontextlost", onContextLost);
         mount.removeEventListener("webglcontextrestored", onContextRestored);
         el.removeEventListener("wheel", onWheel);
@@ -783,7 +804,7 @@ export const LiquidGlassCarousel = ({
     <div
       ref={wrapperRef}
       className={cn(
-        "relative flex h-[82svh] min-h-[540px] md:h-[86vh] md:min-h-[640px] w-full items-center justify-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-[#0b0c10] text-foreground shadow-2xl",
+        "relative flex h-[75svh] min-h-[460px] max-h-[calc(100svh-120px)] md:h-[82dvh] md:min-h-[580px] w-full items-center justify-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-[#0b0c10] text-foreground shadow-2xl",
         className
       )}
     >
@@ -792,46 +813,70 @@ export const LiquidGlassCarousel = ({
         aria-hidden="true"
         className={cn("absolute inset-0 block size-full select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]", !canvasOn && "invisible")}
       />
-      <div
-        className={cn(
-          "absolute inset-0 flex snap-x snap-mandatory items-center justify-start gap-4 overflow-x-auto px-8",
-          canvasOn && "sr-only",
-        )}
+
+      {/* Side Carousel Navigation Arrows */}
+      <button
+        type="button"
+        aria-label="Previous photo"
+        onClick={() => goRef.current(-1)}
+        className="absolute left-2 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 md:size-14 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white backdrop-blur-xl shadow-2xl transition-all hover:bg-accent hover:text-accent-foreground hover:scale-110 cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent opacity-85 sm:opacity-100"
       >
-        {items.map((item, i) => {
-          const body = (
-            <>
-              <img src={item.image} alt={item.alt ?? item.title} crossOrigin="anonymous" draggable={false} className="block max-h-[70svh] w-auto max-w-[94vw] object-contain rounded-[var(--radius-image)]" />
-              <div className="mt-3">
-                <p className="text-base font-[family-name:var(--font-heading)] leading-tight">{item.title}</p>
-                {(item.subtitle || item.category) && <p className="font-mono text-xs uppercase text-accent mt-0.5">{item.subtitle ?? item.category}</p>}
+        <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" />
+      </button>
+
+      <button
+        type="button"
+        aria-label="Next photo"
+        onClick={() => goRef.current(1)}
+        className="absolute right-2 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-30 flex size-11 sm:size-12 md:size-14 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white backdrop-blur-xl shadow-2xl transition-all hover:bg-accent hover:text-accent-foreground hover:scale-110 cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent opacity-85 sm:opacity-100"
+      >
+        <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" />
+      </button>
+
+      {/* Fallback view: Only mounted when WebGL canvas fails */}
+      {webglFailed && (
+        <div className="absolute inset-0 flex snap-x snap-mandatory items-center justify-start gap-4 overflow-x-auto px-8 no-scrollbar">
+          {items.map((item, i) => {
+            const body = (
+              <>
+                <Media
+                  src={getImageVariant(item.image, 400, "webp")}
+                  alt={item.alt ?? item.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="block max-h-[65svh] w-auto max-w-[94vw] object-contain rounded-[var(--radius-image)]"
+                />
+                <div className="mt-3">
+                  <p className="text-base font-[family-name:var(--font-heading)] leading-tight">{item.title}</p>
+                  {(item.subtitle || item.category) && <p className="font-mono text-xs uppercase text-accent mt-0.5">{item.subtitle ?? item.category}</p>}
+                </div>
+              </>
+            );
+            return item.href ? (
+              <a
+                key={i}
+                href={item.href}
+                ref={(node: HTMLAnchorElement | null) => {
+                  itemRefs.current[i] = node;
+                }}
+                className="flex-none snap-center"
+              >
+                {body}
+              </a>
+            ) : (
+              <div
+                key={i}
+                ref={(node: HTMLDivElement | null) => {
+                  itemRefs.current[i] = node;
+                }}
+                className="flex-none snap-center"
+              >
+                {body}
               </div>
-            </>
-          );
-          return item.href ? (
-            <a
-              key={i}
-              href={item.href}
-              ref={(node: HTMLAnchorElement | null) => {
-                itemRefs.current[i] = node;
-              }}
-              className="flex-none snap-center"
-            >
-              {body}
-            </a>
-          ) : (
-            <div
-              key={i}
-              ref={(node: HTMLDivElement | null) => {
-                itemRefs.current[i] = node;
-              }}
-              className="flex-none snap-center"
-            >
-              {body}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {canvasOn && current && (
         <>
@@ -839,12 +884,12 @@ export const LiquidGlassCarousel = ({
           <div className="pointer-events-none absolute left-3 top-3 sm:left-6 sm:top-5 z-20 hidden lg:flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-xl">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
             <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-wide text-white">
-              Liquid Glass Lens // Drag to Scroll
+              Liquid Glass Lens // Swipe or use arrows
             </span>
           </div>
 
           {/* Active Title Caption */}
-          <div ref={captionRef} aria-live="polite" className="pointer-events-none absolute left-1/2 top-3 sm:top-5 z-20 -translate-x-1/2 px-4 text-center max-w-[90vw]">
+          <div ref={captionRef} aria-live="polite" className="pointer-events-none absolute left-1/2 top-3 sm:top-5 z-20 -translate-x-1/2 px-4 text-center max-w-[85vw]">
             {(current.subtitle || current.category) && (
               <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-accent mb-0.5 inline-block">
                 {current.subtitle ?? current.category}
@@ -861,7 +906,7 @@ export const LiquidGlassCarousel = ({
               type="button"
               aria-label="Previous photo"
               onClick={() => goRef.current(-1)}
-              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-1.5 sm:p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
+              className="group/ctrl cursor-pointer min-h-[44px] min-w-[44px] rounded-full bg-white/10 p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105 flex items-center justify-center"
             >
               <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
@@ -872,7 +917,7 @@ export const LiquidGlassCarousel = ({
               type="button"
               aria-label="Next photo"
               onClick={() => goRef.current(1)}
-              className="group/ctrl cursor-pointer rounded-full bg-white/10 p-1.5 sm:p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105"
+              className="group/ctrl cursor-pointer min-h-[44px] min-w-[44px] rounded-full bg-white/10 p-2 text-white transition-all hover:bg-accent hover:text-accent-foreground hover:scale-105 flex items-center justify-center"
             >
               <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
@@ -880,7 +925,7 @@ export const LiquidGlassCarousel = ({
               <button
                 type="button"
                 onClick={() => onInspect(current)}
-                className="ml-1 sm:ml-2 flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 sm:px-3 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-accent-foreground transition-all hover:scale-105"
+                className="ml-1 sm:ml-2 flex min-h-[44px] items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-accent-foreground transition-all hover:scale-105 cursor-pointer"
               >
                 <Frame className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Inspect</span>

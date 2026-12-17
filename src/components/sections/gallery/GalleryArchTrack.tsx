@@ -540,7 +540,7 @@ const Lightbox3DModal = ({
                     <div className={cn("relative transition-colors duration-300", frameStyle.matClass)}>
                       <div className="relative overflow-hidden shadow-inner bg-black">
                         <Media
-                          src={item.imageSrc}
+                          src={getImageVariant(item.imageSrc, 800, "webp")}
                           alt={item.imageAlt ?? item.title}
                           className="w-full object-contain transition-all duration-500 max-h-[48vh]"
                           style={{ filter: aiEdit.filterCss }}
@@ -733,7 +733,7 @@ const Lightbox3DModal = ({
                 >
                   <div className="relative overflow-hidden rounded-[var(--radius-image)] border-2 border-border bg-black shadow-2xl shadow-black/80">
                     <Media
-                      src={item.imageSrc}
+                      src={getImageVariant(item.imageSrc, 800, "webp")}
                       alt={item.imageAlt ?? item.title}
                       className="max-h-[58vh] w-full object-contain"
                     />
@@ -1172,13 +1172,13 @@ const Heading = ({
       {/* Navigable Subsection Filter Pills */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/80 pt-4">
         {/* Subsection Pills */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-2 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full rounded-2xl border border-white/15 bg-[#121215]/80 p-2 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)]">
           {/* All Pill */}
           <button
             type="button"
             onClick={() => setActiveCategory("All")}
             className={cn(
-              "rounded-xl px-3.5 py-1.5 font-mono text-xs transition-all flex items-center gap-1.5",
+              "rounded-xl px-4 py-2 font-mono text-xs transition-all flex items-center gap-1.5 shrink-0 min-h-[44px] cursor-pointer",
               activeCategory === "All"
                 ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
                 : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"
@@ -1195,7 +1195,7 @@ const Heading = ({
               type="button"
               onClick={() => setActiveCategory(cat.name)}
               className={cn(
-                "rounded-xl px-3.5 py-1.5 font-mono text-xs transition-all flex items-center gap-1.5",
+                "rounded-xl px-4 py-2 font-mono text-xs transition-all flex items-center gap-1.5 shrink-0 min-h-[44px] cursor-pointer",
                 activeCategory === cat.name
                   ? "bg-white/20 text-white font-semibold border border-white/40 shadow-lg"
                   : "text-zinc-300 hover:text-white hover:bg-white/10 border border-transparent"

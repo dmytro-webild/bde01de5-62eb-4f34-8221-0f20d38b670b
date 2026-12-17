@@ -84,7 +84,12 @@ const FooterNewsletterReveal = ({
               {socials.map((social, index) => (
                 <li key={index} className="flex items-center gap-3">
                   {index > 0 && <p aria-hidden="true" className="text-muted-foreground">/</p>}
-                  <a href={social.href ?? "#"} className="whitespace-nowrap transition-opacity duration-[var(--dur-fast)] hover:opacity-60">
+                  <a
+                    href={social.href ?? "#"}
+                    target={social.href?.startsWith("http") ? "_blank" : undefined}
+                    rel={social.href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="whitespace-nowrap transition-opacity duration-[var(--dur-fast)] hover:opacity-60 min-h-[44px] inline-flex items-center"
+                  >
                     {social.text}
                   </a>
                 </li>

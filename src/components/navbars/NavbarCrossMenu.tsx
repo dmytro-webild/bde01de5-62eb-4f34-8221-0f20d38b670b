@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Menu, X } from "lucide-react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import Camera3DEmoji from "@/components/ui/Camera3DEmoji";
+import { getImageVariant } from "@/utils/imageUtils";
 
 type NavItem = { name: string; href: string; avatar?: string };
 type Social = { label: string; href: string };
@@ -129,11 +131,11 @@ const NavbarCrossMenu = ({
         href="#"
         aria-label={brand}
         data-nav-chrome
-        className={`fixed left-[var(--gutter)] top-[1.25rem] z-[80] flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-background" : dark.logo ? "text-deep-foreground" : "text-foreground"}`}
+        className={`fixed left-[var(--gutter)] top-[1.25rem] z-[80] flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-white" : dark.logo ? "text-deep-foreground" : "text-foreground"}`}
       >
         <motion.div {...intro(0)} className="flex items-center gap-2">
           {logoSrc ? (
-            <img src={logoSrc} alt={brand} decoding="async" className="h-[2rem] w-auto max-w-[8rem] object-contain" />
+            <img src={getImageVariant(logoSrc, 400, "webp")} alt={brand} decoding="async" className="h-[2rem] w-auto max-w-[8rem] object-contain" />
           ) : (
             <p className="text-xs sm:text-sm font-extrabold leading-none tracking-[0.35em] sm:tracking-[0.45em] uppercase font-[family-name:'Syne',sans-serif]">
               {brand}
@@ -144,9 +146,9 @@ const NavbarCrossMenu = ({
 
       <div
         data-nav-chrome
-        className={`fixed right-[calc(var(--gutter)+3.5rem)] top-[1.25rem] z-[80] hidden sm:flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-background" : dark.menu ? "text-deep-foreground" : "text-foreground"}`}
+        className={`fixed right-[calc(var(--gutter)+7.5rem)] top-[1.25rem] z-[80] hidden sm:flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-white" : dark.menu ? "text-deep-foreground" : "text-foreground"}`}
       >
-        <motion.div {...intro(0.04)} className="flex items-center gap-2 bg-card/70 dark:bg-card/60 backdrop-blur-md px-3 py-1 rounded-full border border-border/80 shadow-xs text-foreground">
+        <motion.div {...intro(0.04)} className="flex items-center gap-2 bg-card/80 backdrop-blur-md px-3 py-1 rounded-full border border-border/80 shadow-xs text-foreground">
           <span className="font-label text-[length:var(--text-small)] font-bold tracking-widest uppercase">{glyph}</span>
           <Camera3DEmoji size="sm" />
         </motion.div>
@@ -159,15 +161,20 @@ const NavbarCrossMenu = ({
         aria-expanded={open}
         aria-label={open ? closeText : menuText}
         onClick={() => setOpen((value) => !value)}
-        className={`fixed right-[var(--gutter)] top-[1.25rem] z-[80] flex size-[2.75rem] items-center justify-center transition-colors duration-500 ${open ? "text-background" : dark.menu ? "text-deep-foreground" : "text-foreground"}`}
+        className={`fixed right-[var(--gutter)] top-[1.25rem] z-[80] flex min-h-[44px] min-w-[44px] h-[2.75rem] px-3.5 items-center justify-center gap-2 rounded-full border border-border/80 bg-card/80 backdrop-blur-md shadow-xs transition-all duration-300 hover:border-accent hover:scale-105 cursor-pointer ${open ? "text-white bg-card border-accent" : dark.menu ? "text-deep-foreground" : "text-foreground"}`}
       >
-        <motion.div {...intro(0.08)} aria-hidden="true" className="flex items-center justify-center">
-          <div
-            className={`relative size-[2rem] transition-transform duration-700 ease-[var(--ease-in-out)] motion-reduce:transition-none ${open ? "rotate-[135deg]" : "rotate-0"}`}
-          >
-            <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
-            <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current" />
-          </div>
+        <motion.div {...intro(0.08)} aria-hidden="true" className="flex items-center gap-2">
+          {open ? (
+            <>
+              <X className="size-4 text-accent shrink-0" />
+              <span className="font-mono text-xs font-bold uppercase tracking-wider">CLOSE</span>
+            </>
+          ) : (
+            <>
+              <Menu className="size-4 text-accent shrink-0" />
+              <span className="font-mono text-xs font-bold uppercase tracking-wider">MENU</span>
+            </>
+          )}
         </motion.div>
       </button>
 
@@ -183,25 +190,27 @@ const NavbarCrossMenu = ({
             animate={reduce ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
             exit={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
             transition={{ duration: reduce ? 0.2 : kit.base, ease: kit.easeInOut }}
-            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-foreground pb-[var(--gutter)] pt-[6rem] text-background lg:pt-[7rem]"
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#0b0c10]/98 backdrop-blur-2xl border-b border-border/50 pb-[var(--gutter)] pt-[6rem] text-white lg:pt-[7rem]"
           >
             <nav aria-label="Main" className="mx-auto flex w-[var(--container)] flex-1 flex-col justify-center">
               <ul className="flex flex-col items-start">
                 {navItems.map((item, i) => {
                   const isAbout = item.name.toLowerCase().includes("about");
-                  const avatarSrc = item.avatar || (isAbout ? "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg" : undefined);
+                  const avatarSrc = item.avatar || (isAbout ? getImageVariant("https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg", 400, "webp") : undefined);
                   return (
                     <li key={`${i}-${item.href}`}>
-                      <a href={item.href} onClick={close} className="block py-[0.1em] group">
+                      <a href={item.href} onClick={close} className="block py-[0.1em] group min-h-[44px] flex items-center">
                         <motion.div
                           {...rise(0.3 + i * 0.06)}
-                          className="flex items-center gap-3 sm:gap-4 text-[length:calc(var(--text-display)*0.62)] leading-[0.95] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)] [overflow-wrap:anywhere]"
+                          className="flex items-center gap-3 sm:gap-4 text-[length:calc(var(--text-display)*0.62)] leading-[0.95] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)] [overflow-wrap:anywhere] group-hover:text-accent transition-colors"
                         >
                           {avatarSrc && (
                             <img
                               src={avatarSrc}
                               alt="Jack Davis face"
-                              className="size-8 sm:size-12 md:size-14 rounded-full object-cover border-2 border-background/40 shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-110"
+                              loading="lazy"
+                              decoding="async"
+                              className="size-8 sm:size-12 md:size-14 rounded-full object-cover border-2 border-accent/60 shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-110"
                             />
                           )}
                           <span>{item.name}</span>
@@ -215,15 +224,21 @@ const NavbarCrossMenu = ({
 
             <motion.div
               {...rise(0.3 + navItems.length * 0.06)}
-              className="mx-auto mt-[2.5rem] flex w-[var(--container)] flex-col gap-[1rem] border-t border-background/20 pt-[1.25rem] lg:flex-row lg:items-center lg:justify-between"
+              className="mx-auto mt-[2.5rem] flex w-[var(--container)] flex-col gap-[1rem] border-t border-white/15 pt-[1.25rem] lg:flex-row lg:items-center lg:justify-between text-muted-foreground"
             >
-              <a href={contactHref} onClick={close} className="text-[length:var(--text-body-lg)] leading-[1.2] [overflow-wrap:anywhere]">
+              <a href={contactHref} onClick={close} className="text-[length:var(--text-body-lg)] leading-[1.2] [overflow-wrap:anywhere] text-white hover:text-accent transition-colors min-h-[44px] inline-flex items-center">
                 {contactLabel}
               </a>
               {socials.length > 0 && (
                 <div className="flex flex-wrap items-center gap-[1.25rem]">
                   {socials.map((social, i) => (
-                    <a key={`${social.label}-${i}`} href={social.href} className="text-[length:var(--text-small)] font-medium leading-none opacity-70 transition-opacity duration-[var(--dur-fast)] hover:opacity-100">
+                    <a
+                      key={`${social.label}-${i}`}
+                      href={social.href}
+                      target={social.href.startsWith("http") ? "_blank" : undefined}
+                      rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="text-[length:var(--text-small)] font-medium leading-none text-zinc-300 hover:text-accent transition-colors py-2 min-h-[44px] inline-flex items-center"
+                    >
                       {social.label}
                     </a>
                   ))}
