@@ -793,7 +793,7 @@ export const LiquidGlassCarousel = ({
       {canvasOn && current && (
         <>
           {/* Glass Lens Hint Badge */}
-          <div className="pointer-events-none absolute left-3 top-3 sm:left-6 sm:top-5 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-xl">
+          <div className="pointer-events-none absolute left-3 top-3 sm:left-6 sm:top-5 z-20 hidden lg:flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-xl">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
             <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-wide text-white">
               Liquid Glass Lens // Drag to Scroll
