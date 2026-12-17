@@ -49,11 +49,18 @@ export default function HomePage() {
           items={[
             {
               title: "What areas do you cover for photo sessions?",
-              description: "I am based in the Pacific Northwest but frequently travel worldwide for nature, portrait, and night sky assignments."
+              description: "I’m originally from the Pacific Northwest and currently in Taiwan. Please get in touch to discuss a location."
             },
             {
               title: "How do I purchase fine art prints?",
-              description: "Our direct online shop is launching soon. In the meantime, send an inquiry through the contact form specifying the image and desired print dimensions."
+              description: (
+                <>
+                  <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
+                    Inquire for pricing and shipping
+                  </a>
+                  . Please include the photograph, preferred size and delivery destination. I’ll reply with a personal quote.
+                </>
+              )
             },
             {
               title: "Can I order custom sizes or framing?",
@@ -65,7 +72,7 @@ export default function HomePage() {
             },
             {
               title: "How do I book a portrait session?",
-              description: "Submit an inquiry via the contact form with your project details. Portrait sessions start at $295."
+              description: "Please share your preferred date and location through the contact form. I’ll reply with availability and a personal quote."
             },
             {
               title: "When will I receive my final digital gallery?",
@@ -78,7 +85,15 @@ export default function HomePage() {
       <div id="contact-arch-window" data-webild-section="ContactArchWindow" data-webild-section-id="ContactArchWindow-1" data-section="contact-arch-window">
         <ContactArchWindow
           title="Discuss your project or print inquiry"
-          description="Ready to collaborate? Reach out to discuss your upcoming photography session or inquire about limited fine art prints."
+          description={
+            <>
+              Ready to collaborate? Reach out to discuss your upcoming photography session or{" "}
+              <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
+                inquire for pricing and shipping
+              </a>.
+            </>
+          }
+          email="jackhdavis@gmail.com"
           projectTypes={[
             "Landscape Commission",
             "Portrait Session",

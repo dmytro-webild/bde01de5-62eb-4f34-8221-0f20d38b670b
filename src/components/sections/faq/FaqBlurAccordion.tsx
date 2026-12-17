@@ -6,7 +6,7 @@ import { useKitMotion } from "@/components/kit/kitMotion";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-type Faq = { title: string; description: string };
+type Faq = { title: string; description: React.ReactNode };
 
 type FaqBlurAccordionProps = {
   title?: string;
