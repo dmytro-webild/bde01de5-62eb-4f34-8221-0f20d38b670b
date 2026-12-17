@@ -42,7 +42,8 @@ export function getOriginalUrl(src: string | undefined | null): string {
 export function getImageVariant(
   src: string | undefined | null,
   width: number = 800,
-  format: ImageFormat = "webp"
+  format: ImageFormat = "webp",
+  quality: number = 80
 ): string {
   if (!src) return "";
   const rawUrl = getOriginalUrl(src);
@@ -61,13 +62,17 @@ export function getImageVariant(
   // Strip protocol prefix (https:// or http://)
   const urlWithoutProtocol = rawUrl.replace(/^https?:\/\//i, "");
 
-  return `https://wsrv.nl/?url=${urlWithoutProtocol}&w=${width}&output=${format}&q=80`;
+  return `https://wsrv.nl/?url=${urlWithoutProtocol}&w=${width}&output=${format}&q=${quality}`;
 }
 
 /**
- * Returns a srcset attribute string with 400w, 800w, and 1600w WebP variants.
+ * Returns a srcset attribute string with 400w, 800w, 1200w, and 1600w WebP variants.
  */
-export function getImageSrcSet(src: string | undefined | null, format: ImageFormat = "webp"): string | undefined {
+export function getImageSrcSet(
+  src: string | undefined | null,
+  format: ImageFormat = "webp",
+  quality: number = 80
+): string | undefined {
   if (!src) return undefined;
   const rawUrl = getOriginalUrl(src);
   if (
@@ -80,7 +85,7 @@ export function getImageSrcSet(src: string | undefined | null, format: ImageForm
     return undefined;
   }
 
-  return `${getImageVariant(rawUrl, 400, format)} 400w, ${getImageVariant(rawUrl, 800, format)} 800w, ${getImageVariant(rawUrl, 1600, format)} 1600w`;
+  return `${getImageVariant(rawUrl, 400, format, quality)} 400w, ${getImageVariant(rawUrl, 800, format, quality)} 800w, ${getImageVariant(rawUrl, 1200, format, quality)} 1200w, ${getImageVariant(rawUrl, 1600, format, quality)} 1600w`;
 }
 
 /**

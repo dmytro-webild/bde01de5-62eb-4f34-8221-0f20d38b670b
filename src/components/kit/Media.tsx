@@ -19,7 +19,7 @@ const withSrcSet = <P extends { src?: string; srcSet?: string; sizes?: string; o
     src = getImageVariant(src, 800, "webp");
   }
   const srcSet = props.srcSet || srcSetFor(src);
-  const sizes = props.sizes ?? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
+  const sizes = props.sizes ?? "(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc((min(100vw, 1200px) - 3rem) / 2), (max-width: 1279px) calc((min(100vw, 1200px) - 4rem) / 3), 550px";
   const handleErr = (e: React.SyntheticEvent<HTMLImageElement>) => {
     props.onError?.(e);
     handleImageError(e);
