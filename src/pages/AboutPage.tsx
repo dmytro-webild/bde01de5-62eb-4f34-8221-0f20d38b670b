@@ -87,7 +87,7 @@ export default function AboutPage() {
                   <span className="size-2 rounded-full bg-accent animate-pulse" />
                   <span className="text-accent font-bold uppercase tracking-wider">Jack Davis // Portrait</span>
                 </div>
-                <span className="hidden sm:inline-block">Medium Format / 100MP</span>
+                <span className="hidden sm:inline-block">Last Light / First Stars</span>
               </div>
 
               {/* Main Photo Container */}
