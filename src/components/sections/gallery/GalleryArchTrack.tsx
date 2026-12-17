@@ -9,8 +9,6 @@ import {
   Grid,
   ZoomIn,
   Eye,
-  ChevronLeft,
-  ChevronRight,
   Frame,
   Building2,
   Home,
@@ -35,6 +33,7 @@ import { useKitMotion } from "@/components/kit/kitMotion";
 import Media from "@/components/kit/Media";
 import { GALLERY_ITEMS } from "@/data/galleryData";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
+import { getImageVariant } from "@/utils/imageUtils";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -252,7 +251,7 @@ const FlatGridCard = ({
       {/* Photo Image Frame with natural proportions */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-900">
         <Media
-          src={item.imageSrc}
+          src={getImageVariant(item.imageSrc, 400, "webp")}
           alt={item.imageAlt ?? item.title}
           loading="lazy"
           decoding="async"
@@ -1223,8 +1222,8 @@ const GalleryArchTrack = ({
 
   const [viewMode, setViewMode] = useState<ViewMode>("liquid");
   const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const pageSize = 12;
+  const [visibleCount, setVisibleCount] = useState<number>(24);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Custom manual reordering / positioning state
   const [customItems, setCustomItems] = useState<Project[]>(items);
@@ -1389,24 +1388,36 @@ const GalleryArchTrack = ({
     ? activeItems
     : activeItems.filter((i) => i.category === activeCategory);
 
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredItems.length / pageSize) || 1;
-  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  // Progressive batch rendering
+  const displayedItems = filteredItems.slice(0, visibleCount);
 
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
-    setCurrentPage(1);
+    setVisibleCount(24);
   };
 
-  const handlePageChange = (newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
-      const sectionEl = document.getElementById("gallery");
-      if (sectionEl) {
-        sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-  };
+  useEffect(() => {
+    if (viewMode !== "grid") return;
+    const el = loadMoreRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) => {
+            if (prev < filteredItems.length) {
+              return Math.min(prev + 24, filteredItems.length);
+            }
+            return prev;
+          });
+        }
+      },
+      { rootMargin: "400px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [viewMode, filteredItems.length, visibleCount]);
 
   return (
     <section
@@ -1465,13 +1476,13 @@ const GalleryArchTrack = ({
         <div className="mx-auto w-[var(--container)] px-0 flex flex-col gap-10">
           {/* Squarespace-style flat photography grid */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6 lg:gap-6">
-            {paginatedItems.map((item, idx) => {
+            {displayedItems.map((item, idx) => {
               const globalIdx = customItems.findIndex((i) => i.imageSrc === item.imageSrc);
               return (
                 <FlatGridCard
                   key={item.imageSrc + idx}
                   item={item}
-                  index={(currentPage - 1) * pageSize + idx}
+                  index={idx}
                   cullMode={isOwner ? cullMode : false}
                   dragMode={isOwner ? dragMode : false}
                   isDragging={draggedSrc === item.imageSrc}
@@ -1493,72 +1504,17 @@ const GalleryArchTrack = ({
             })}
           </div>
 
-          {/* Pagination Bar */}
-          {totalPages > 1 && (
-            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-between rounded-2xl border border-white/15 bg-[#121215]/80 p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)] text-white font-mono text-xs">
-              <div className="text-zinc-300 font-medium">
-                Showing <strong className="text-white">{(currentPage - 1) * pageSize + 1}</strong>–<strong className="text-white">{Math.min(currentPage * pageSize, filteredItems.length)}</strong> of <strong className="text-white">{filteredItems.length}</strong> photos
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className={cn(
-                    "flex items-center gap-1 rounded-xl px-3.5 py-2 transition-all border",
-                    currentPage === 1
-                      ? "opacity-40 cursor-not-allowed border-transparent text-zinc-500"
-                      : "border-white/15 bg-white/10 hover:bg-white/20 text-white shadow-md hover:border-white/30"
-                  )}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  <span>Previous</span>
-                </button>
-
-                <div className="flex items-center gap-1 px-2">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
-                    .map((p, idx, arr) => {
-                      const prev = arr[idx - 1];
-                      const showEllipsis = prev && p - prev > 1;
-                      return (
-                        <Fragment key={p}>
-                          {showEllipsis && <span className="px-1 text-zinc-500">…</span>}
-                          <button
-                            type="button"
-                            onClick={() => handlePageChange(p)}
-                            className={cn(
-                              "h-8 w-8 rounded-lg transition-all flex items-center justify-center font-bold",
-                              currentPage === p
-                                ? "bg-white text-zinc-950 shadow-lg scale-105"
-                                : "text-zinc-300 hover:text-white hover:bg-white/10"
-                            )}
-                          >
-                            {p}
-                          </button>
-                        </Fragment>
-                      );
-                    })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className={cn(
-                    "flex items-center gap-1 rounded-xl px-3.5 py-2 transition-all border",
-                    currentPage === totalPages
-                      ? "opacity-40 cursor-not-allowed border-transparent text-zinc-500"
-                      : "border-white/15 bg-white/10 hover:bg-white/20 text-white shadow-md hover:border-white/30"
-                  )}
-                >
-                  <span>Next</span>
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+          {/* Progressive Scroll Status & Sentinel */}
+          <div ref={loadMoreRef} className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#121215]/80 p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),_0_8px_32px_rgba(0,0,0,0.5)] text-white font-mono text-xs text-center">
+            <div className="text-zinc-300 font-medium">
+              Showing <strong className="text-white">{displayedItems.length}</strong> of <strong className="text-white">{filteredItems.length}</strong> photos
             </div>
-          )}
+            {displayedItems.length < filteredItems.length && (
+              <p className="text-[11px] text-accent animate-pulse">
+                Scroll down to load more photos progressively...
+              </p>
+            )}
+          </div>
         </div>
       )}
 
