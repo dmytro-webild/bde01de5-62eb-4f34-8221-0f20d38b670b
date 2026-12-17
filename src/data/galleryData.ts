@@ -1482,7 +1482,7 @@ export const GALLERY_ITEMS: Project[] = [
   },
   {
     "title": "Nature & Wildlife 01",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458520046-8j5ms4dr.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458746624-56afbkv9.jpg",
     "imageAlt": "Nature & Wildlife fine art photograph 01",
     "category": "Nature & Wildlife",
     "href": "#contact-arch-window"
@@ -1867,7 +1867,7 @@ export const GALLERY_ITEMS: Project[] = [
   },
   {
     "title": "Nature & Wildlife 56",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458746624-56afbkv9.jpg",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458520046-8j5ms4dr.jpg",
     "imageAlt": "Nature & Wildlife fine art photograph 56",
     "category": "Nature & Wildlife",
     "href": "#contact-arch-window"
