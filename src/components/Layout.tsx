@@ -7,7 +7,7 @@ export default function Layout() {
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="square" data-card="outline" data-pattern="none">
       <header data-webild-section="Header">
         <NavbarCrossMenu
-          brand="Jack DavisPhotography"
+          brand="Jack Davis Photography"
           monogram="JHD"
           navItems={[
             {
