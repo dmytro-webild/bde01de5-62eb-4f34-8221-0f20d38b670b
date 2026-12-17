@@ -5,7 +5,6 @@ import { twMerge } from "tailwind-merge";
 import {
   Sparkles,
   Rotate3d,
-  Sliders,
   X,
   Grid,
   Compass,
@@ -1225,8 +1224,6 @@ const Heading = ({
   label,
   viewMode,
   setViewMode,
-  tiltForce,
-  setTiltForce,
   activeCategory,
   setActiveCategory,
   categoryInfos,
@@ -1249,8 +1246,6 @@ const Heading = ({
   label?: string;
   viewMode: ViewMode;
   setViewMode: (v: ViewMode) => void;
-  tiltForce: TiltForce;
-  setTiltForce: (t: TiltForce) => void;
   activeCategory: string;
   setActiveCategory: (c: string) => void;
   categoryInfos: CategoryInfo[];
@@ -1540,24 +1535,6 @@ const Heading = ({
             </button>
           ))}
         </div>
-
-        {/* 3D Mouse Tilt Sensitivity control */}
-        <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-          <Sliders className="h-3.5 w-3.5 text-accent" /> 3D Tilt Force:
-          {(["mild", "dynamic", "extreme"] as const).map((tf) => (
-            <button
-              key={tf}
-              type="button"
-              onClick={() => setTiltForce(tf)}
-              className={cn(
-                "capitalize underline-offset-4 transition-all",
-                tiltForce === tf ? "text-accent underline font-semibold" : "hover:text-foreground"
-              )}
-            >
-              {tf}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
@@ -1576,7 +1553,7 @@ const GalleryArchTrack = ({
   const drift = useTransform(scrollYProgress, (p) => `${-SHIFT + clamp01(p) * 2 * SHIFT}%`);
 
   const [viewMode, setViewMode] = useState<ViewMode>("liquid");
-  const [tiltForce, setTiltForce] = useState<TiltForce>("dynamic");
+  const tiltForce: TiltForce = "dynamic";
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const pageSize = 12;
@@ -1783,8 +1760,6 @@ const GalleryArchTrack = ({
           label={label}
           viewMode={viewMode}
           setViewMode={setViewMode}
-          tiltForce={tiltForce}
-          setTiltForce={setTiltForce}
           activeCategory={activeCategory}
           setActiveCategory={handleCategoryChange}
           categoryInfos={categoryInfos}
