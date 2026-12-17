@@ -132,15 +132,27 @@ const NavbarCrossMenu = ({
         href="#"
         aria-label={brand}
         data-nav-chrome
-        className={`fixed left-[var(--gutter)] top-[1.25rem] z-[80] flex h-[2.75rem] items-center transition-colors duration-500 ${open ? "text-white" : dark.logo ? "text-deep-foreground" : "text-foreground"}`}
+        className={`fixed left-[var(--gutter)] top-[1.25rem] z-[80] flex h-[2.75rem] items-center transition-colors duration-500 max-w-[calc(100vw-var(--gutter)*2-7rem)] sm:max-w-none ${open ? "text-white" : dark.logo ? "text-deep-foreground" : "text-foreground"}`}
       >
         <motion.div {...intro(0)} className="flex items-center gap-2">
           {logoSrc ? (
             <img src={getImageVariant(logoSrc, 400, "webp")} alt={brand} decoding="async" className="h-[2rem] w-auto max-w-[8rem] object-contain" />
           ) : (
-            <p className="text-xs sm:text-sm font-extrabold leading-none tracking-[0.35em] sm:tracking-[0.45em] uppercase font-[family-name:'Syne',sans-serif]">
-              {brand}
-            </p>
+            <>
+              <span className="sm:hidden flex flex-col justify-center text-left font-extrabold leading-[1.2] tracking-[0.16em] uppercase font-[family-name:'Syne',sans-serif] text-[clamp(10px,2.9vw,12px)]">
+                {brand === "Jack Davis Photography" ? (
+                  <>
+                    <span className="block">JACK DAVIS</span>
+                    <span className="block">PHOTOGRAPHY</span>
+                  </>
+                ) : (
+                  <span className="block">{brand}</span>
+                )}
+              </span>
+              <span className="hidden sm:block text-xs sm:text-sm font-extrabold leading-none tracking-[0.35em] sm:tracking-[0.45em] uppercase font-[family-name:'Syne',sans-serif]">
+                {brand}
+              </span>
+            </>
           )}
         </motion.div>
       </a>
