@@ -53,7 +53,7 @@ export function getOptimizedImageProps(
   const defaultWidth: ImageWidth = size === "thumb" ? 400 : size === "full" ? 1600 : 800;
 
   return {
-    src: getImageVariant(src, defaultWidth, "jpg"),
+    src: getImageVariant(src, defaultWidth, "webp"),
     srcSet: getImageSrcSet(src, "webp"),
     sizes,
     loading,

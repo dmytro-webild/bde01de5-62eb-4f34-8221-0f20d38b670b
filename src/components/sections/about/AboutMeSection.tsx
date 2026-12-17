@@ -47,7 +47,7 @@ export default function AboutMeSection({
             {/* Title with face photo next to it */}
             <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
               <div className="relative group shrink-0">
-                <img
+                <Media
                   src={USER_PHOTO}
                   alt="Jack Davis"
                   className="size-14 sm:size-16 md:size-20 rounded-full object-cover border-2 border-accent/80 shadow-lg ring-4 ring-accent/15 transition-transform duration-300 group-hover:scale-105"
@@ -78,7 +78,7 @@ export default function AboutMeSection({
             href="/about"
             className="btn-secondary inline-flex items-center gap-3 px-5 py-3 font-mono text-xs uppercase tracking-wider font-semibold self-start md:self-auto group"
           >
-            <img
+            <Media
               src={USER_PHOTO}
               alt="Jack Davis face"
               className="size-5 rounded-full object-cover border border-accent/60"
@@ -161,7 +161,7 @@ export default function AboutMeSection({
                 href="/about"
                 className="btn-primary inline-flex items-center gap-2.5 px-6 py-3.5 font-mono text-xs uppercase tracking-wider font-semibold"
               >
-                <img
+                <Media
                   src={USER_PHOTO}
                   alt="Jack Davis"
                   className="size-5 rounded-full object-cover border border-background shrink-0"

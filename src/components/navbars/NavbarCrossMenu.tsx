@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import Camera3DEmoji from "@/components/ui/Camera3DEmoji";
+import Media from "@/components/kit/Media";
 import { getImageVariant } from "@/utils/imageUtils";
 
 type NavItem = { name: string; href: string; avatar?: string };
@@ -205,7 +206,7 @@ const NavbarCrossMenu = ({
                           className="flex items-center gap-3 sm:gap-4 text-[length:calc(var(--text-display)*0.62)] leading-[0.95] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)] [overflow-wrap:anywhere] group-hover:text-accent transition-colors"
                         >
                           {avatarSrc && (
-                            <img
+                            <Media
                               src={avatarSrc}
                               alt="Jack Davis face"
                               loading="lazy"
