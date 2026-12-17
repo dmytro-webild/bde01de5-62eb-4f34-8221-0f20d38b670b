@@ -12,7 +12,7 @@ type ContactData = { name: string; email: string; projectType: string; message: 
 
 type ContactArchWindowProps = {
   title?: string;
-  description?: string;
+  description?: React.ReactNode;
   email?: string;
   projectTypes?: string[];
   fields?: { name?: string; email?: string; projectType?: string; message?: string };
