@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ChevronLeft, ChevronRight, Frame } from "lucide-react";
+import { getImageVariant } from "@/utils/imageUtils";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -231,14 +232,14 @@ export const LiquidGlassCarousel = ({
       } catch {
         return undefined;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.0 : 1.5));
       renderer.setSize(W, H, false);
       renderer.setClearColor(toColor(backgroundOf(wrapper), "#0f0f12"), 1);
       const scene = new THREE.Scene();
       const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -100, 100);
       camera.position.z = 10;
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-      const sources: { tex: THREE.Texture | null; aspect: number }[] = items.map(() => ({ tex: null, aspect: 1 }));
+      const sources: { tex: THREE.Texture | null; aspect: number; loading?: boolean }[] = items.map(() => ({ tex: null, aspect: 1, loading: false }));
       const loader = new THREE.TextureLoader();
       loader.setCrossOrigin("anonymous");
       let disposed = false;
@@ -260,7 +261,7 @@ export const LiquidGlassCarousel = ({
 
       const fitToPanel = (image: HTMLImageElement) => {
         const targetH = narrow ? Math.min(H - 110, window.innerHeight * 0.70) : Math.min(H - 130, window.innerHeight * 0.75);
-        const cap = Math.min(2048, Math.round(targetH * Math.min(window.devicePixelRatio || 1, 2) * 1.5));
+        const cap = Math.min(1024, Math.round(targetH * Math.min(window.devicePixelRatio || 1, 1.5)));
         const height = image.naturalHeight || image.height;
         const width = image.naturalWidth || image.width;
         if (!height || height <= cap) return image;
@@ -324,22 +325,27 @@ export const LiquidGlassCarousel = ({
       let snapped = false;
       let lastCenter = -1;
 
-      items.forEach((item, i) => {
+      const loadTextureForIndex = (i: number) => {
+        if (i < 0 || i >= total) return;
+        if (sources[i].tex || sources[i].loading) return;
+        sources[i].loading = true;
+        const imgUrl = getImageVariant(items[i].image, narrow ? 400 : 800, "webp");
         loader.load(
-          item.image,
+          imgUrl,
           (tex) => {
+            sources[i].loading = false;
             if (disposed) {
               tex.dispose();
               return;
             }
             const img = tex.image as HTMLImageElement;
-            if (!img.naturalWidth || !img.naturalHeight) return;
+            if (!img || !img.naturalWidth || !img.naturalHeight) return;
             sources[i].aspect = img.naturalWidth / img.naturalHeight;
             tex.image = fitToPanel(img) as HTMLImageElement;
-            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.minFilter = THREE.LinearFilter;
             tex.magFilter = THREE.LinearFilter;
-            tex.generateMipmaps = true;
-            tex.anisotropy = maxAnisotropy;
+            tex.generateMipmaps = false;
+            tex.anisotropy = Math.min(maxAnisotropy, 2);
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.needsUpdate = true;
             sources[i].tex = tex;
@@ -351,10 +357,31 @@ export const LiquidGlassCarousel = ({
           },
           undefined,
           () => {
-            // Error loading texture fallback
+            sources[i].loading = false;
           }
         );
-      });
+      };
+
+      const updateActiveTextures = (centerIdx: number) => {
+        const windowRadius = narrow ? 2 : 3;
+        const activeIndices = new Set<number>();
+        for (let offset = -windowRadius; offset <= windowRadius; offset++) {
+          const idx = ((centerIdx + offset) % total + total) % total;
+          activeIndices.add(idx);
+          loadTextureForIndex(idx);
+        }
+        sources.forEach((s, i) => {
+          if (s.tex && !activeIndices.has(i)) {
+            s.tex.dispose();
+            s.tex = null;
+            pool.forEach((p) => {
+              if (p.srcIndex === i) p.bound = false;
+            });
+          }
+        });
+      };
+
+      updateActiveTextures(0);
 
       const panelGeometry = new THREE.PlaneGeometry(1, 1);
       const pool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; srcIndex: number; bound: boolean }[] = [];
@@ -655,6 +682,7 @@ export const LiquidGlassCarousel = ({
         if (ci !== lastCenter) {
           lastCenter = ci;
           setActive(ci);
+          updateActiveTextures(ci);
         }
         const rawSpeed = scroll - prevScroll;
         prevScroll = scroll;
@@ -664,12 +692,25 @@ export const LiquidGlassCarousel = ({
         layout();
         refreshHover();
         lensUniforms.uTime.value = performance.now() * 0.001;
-        renderer.setRenderTarget(rt);
-        renderer.render(scene, camera);
-        renderer.setRenderTarget(null);
-        renderer.render(lensScene, lensCam);
+        if (!lost) {
+          renderer.setRenderTarget(rt);
+          renderer.render(scene, camera);
+          renderer.setRenderTarget(null);
+          renderer.render(lensScene, lensCam);
+        }
         raf = visible ? requestAnimationFrame(tick) : 0;
       };
+
+      let lost = false;
+      const onContextLost = (e: Event) => {
+        e.preventDefault();
+        lost = true;
+      };
+      const onContextRestored = () => {
+        lost = false;
+      };
+      mount.addEventListener("webglcontextlost", onContextLost);
+      mount.addEventListener("webglcontextrestored", onContextRestored);
 
       const viewObserver = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -700,6 +741,8 @@ export const LiquidGlassCarousel = ({
         cancelAnimationFrame(raf);
         resizeObserver.disconnect();
         viewObserver.disconnect();
+        mount.removeEventListener("webglcontextlost", onContextLost);
+        mount.removeEventListener("webglcontextrestored", onContextRestored);
         el.removeEventListener("wheel", onWheel);
         el.removeEventListener("pointerdown", onPointerDown);
         el.removeEventListener("pointermove", onPointerMove);

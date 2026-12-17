@@ -2,8 +2,9 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Sparkles, Camera, MapPin, Award } from "lucide-react";
 import Media from "@/components/kit/Media";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import { getImageVariant } from "@/utils/imageUtils";
 
-const USER_PHOTO = "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg";
+const USER_PHOTO = getImageVariant("https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797478941197-55eeojxu.jpg", 800, "webp");
 
 type AboutMeSectionProps = {
   title?: string;

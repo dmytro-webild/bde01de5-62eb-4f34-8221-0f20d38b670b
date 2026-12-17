@@ -20,14 +20,14 @@ const withSrcSet = <P extends { src?: string; srcSet?: string; sizes?: string }>
 
 export default function Media(original: ComponentProps<"img">) {
   useEffect(queueEarlyImages, []);
-  const props = { ...original, src: localMediaSrc(original.src) };
+  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(original.src) };
   if (!isVideoSrc(props.src)) return <img data-webild-media="" {...withSrcSet(props)} />;
   return <video data-webild-media="" {...(toVideo(props) as ComponentProps<"video">)} />;
 }
 
 export function MotionMedia(original: HTMLMotionProps<"img">) {
   useEffect(queueEarlyImages, []);
-  const props = { ...original, src: localMediaSrc(original.src) };
+  const props = { loading: "lazy" as const, decoding: "async" as const, ...original, src: localMediaSrc(original.src) };
   if (!isVideoSrc(props.src)) return <motion.img data-webild-media="" {...withSrcSet(props)} />;
   return <motion.video data-webild-media="" {...(toVideo(props) as HTMLMotionProps<"video">)} />;
 }

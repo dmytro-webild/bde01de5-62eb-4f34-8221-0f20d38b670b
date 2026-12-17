@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -8,6 +8,7 @@ import { FilmWaves, waveGlsl } from "@/components/kit/filmWaves";
 import { frameBudget } from "@/components/kit/frameBudget";
 import Subtitle3D from "@/components/ui/Subtitle3D";
 import { HERO_SCREENS } from "@/data/galleryData";
+import { getImageVariant } from "@/utils/imageUtils";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -85,15 +86,16 @@ const ScreenWellHero = ({
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const [hasContextLost, setHasContextLost] = useState(false);
 
   useEffect(() => {
     const host = canvasHostRef.current;
     const section = sectionRef.current;
     if (!host || !section) return;
 
-    const isMobile = window.innerWidth < 768;
-    const perRing = isMobile ? 9 : 12;
-    const ringCount = isMobile ? 12 : 15;
+    const isMobile = window.innerWidth < 768 || ("ontouchstart" in window && window.innerWidth < 1024);
+    const perRing = isMobile ? 6 : 12;
+    const ringCount = isMobile ? 5 : 15;
 
     const slotAngle = (Math.PI * 2) / perRing;
     const panelW = RADIUS * slotAngle * FILL;
@@ -104,8 +106,9 @@ const ScreenWellHero = ({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: isMobile ? "low-power" : "high-performance" });
     } catch {
+      setHasContextLost(true);
       return;
     }
     const tone = new THREE.Color(0x0b0912);
@@ -113,7 +116,7 @@ const ScreenWellHero = ({
     if (bg.startsWith("rgb(")) tone.setStyle(bg);
 
     const budget = frameBudget();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.0 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(tone, 1);
     host.appendChild(renderer.domElement);
@@ -124,7 +127,7 @@ const ScreenWellHero = ({
     const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 80);
 
     const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(RADIUS + 0.05, RADIUS + 0.05, topY - floorY + 4, 48, 1, true),
+      new THREE.CylinderGeometry(RADIUS + 0.05, RADIUS + 0.05, topY - floorY + 4, isMobile ? 24 : 48, 1, true),
       new THREE.MeshBasicMaterial({ color: tone, side: THREE.BackSide, depthTest: false })
     );
     shaft.position.y = (topY + floorY) / 2;
@@ -148,7 +151,8 @@ const ScreenWellHero = ({
         videos.push(video);
         t = new THREE.VideoTexture(video);
       } else {
-        t = textureLoader.load(src);
+        const optimizedSrc = getImageVariant(src, isMobile ? 400 : 800, "webp");
+        t = textureLoader.load(optimizedSrc);
       }
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -270,35 +274,23 @@ const ScreenWellHero = ({
     let raf = 0;
     let last = performance.now();
     let visible = true;
-    const syncVideos = () => videos.forEach((v) => (visible && !document.hidden ? v.play().catch(() => {}) : v.pause()));
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncVideos();
-    });
-    io.observe(section);
-    document.addEventListener("visibilitychange", syncVideos);
-
+    let isRunning = false;
     let lost = false;
     let lastDrawn = -1;
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      lost = true;
-    };
-    const onRestored = () => {
-      lost = false;
-      lastDrawn = -1;
-    };
-    canvasEl.addEventListener("webglcontextlost", onLost);
-    canvasEl.addEventListener("webglcontextrestored", onRestored);
+
+    const syncVideos = () => videos.forEach((v) => (visible && !document.hidden ? v.play().catch(() => {}) : v.pause()));
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!visible || document.hidden) {
-        lastDrawn = -1;
+      if (!isRunning) return;
+
+      if (!visible || document.hidden || lost) {
+        stopLoop();
         return;
       }
+
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
       if (lastDrawn > 0 && budget.measure(now - lastDrawn)) resize();
       lastDrawn = now;
 
@@ -338,17 +330,74 @@ const ScreenWellHero = ({
 
       const fadeValue = (0.5 * range(p, 0.7, 1)).toFixed(3);
       if (fadeRef.current && fadeRef.current.style.opacity !== fadeValue) fadeRef.current.style.opacity = fadeValue;
+
+      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+
+    const startLoop = () => {
+      if (!isRunning && visible && !document.hidden && !lost) {
+        isRunning = true;
+        last = performance.now();
+        syncVideos();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (isRunning) {
+        isRunning = false;
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        syncVideos();
+      }
+    };
+
+    const updateVisibility = () => {
+      if (visible && !document.hidden && !lost) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateVisibility();
+    });
+    io.observe(section);
+
+    const onVisibilityChange = () => {
+      updateVisibility();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      lost = true;
+      stopLoop();
+      setHasContextLost(true);
+    };
+    const onRestored = () => {
+      lost = false;
+      setHasContextLost(false);
+      lastDrawn = -1;
+      updateVisibility();
+    };
+    canvasEl.addEventListener("webglcontextlost", onLost);
+    canvasEl.addEventListener("webglcontextrestored", onRestored);
+
+    updateVisibility();
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       window.removeEventListener("pointermove", onPointer);
       canvasEl.removeEventListener("webglcontextlost", onLost);
       canvasEl.removeEventListener("webglcontextrestored", onRestored);
       ro.disconnect();
       io.disconnect();
-      document.removeEventListener("visibilitychange", syncVideos);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       materials.forEach((m) => {
         m.map?.dispose();
         m.dispose();
@@ -372,6 +421,15 @@ const ScreenWellHero = ({
     <section ref={sectionRef} className={cn("relative bg-background text-foreground", className)} style={{ height: `${Math.max(1.5, length) * 100}svh` }} aria-label={ariaLabel || title}>
       <div className="sticky top-0 h-svh w-full overflow-hidden">
         <div ref={canvasHostRef} className="absolute inset-0" />
+        {hasContextLost && (
+          <div className="absolute inset-0 bg-neutral-950 flex items-center justify-center">
+            <img
+              src={getImageVariant(screens[0] || DEFAULT_SCREENS[0], 1600, "webp")}
+              alt={title}
+              className="h-full w-full object-cover opacity-60 filter blur-[1px]"
+            />
+          </div>
+        )}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--background)_45%,transparent)_0%,transparent_40%,color-mix(in_srgb,var(--background)_85%,transparent)_100%)]" />
         <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-background opacity-0" />
         <div ref={copyRef} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 px-5 text-center will-change-transform">
