@@ -18,6 +18,20 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
+    "title": "Astrophotography 05",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457311272-4uzd2sxg.jpg",
+    "imageAlt": "Astrophotography fine art photograph 05",
+    "category": "Astrophotography",
+    "href": "#contact-arch-window"
+  },
+  {
+    "title": "Astrophotography 25",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457394329-gvzcqa46.jpg",
+    "imageAlt": "Astrophotography fine art photograph 25",
+    "category": "Astrophotography",
+    "href": "#contact-arch-window"
+  },
+  {
     "title": "Astrophotography 02",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797456927104-avpukszv.jpg",
     "imageAlt": "Astrophotography fine art photograph 02",
@@ -35,13 +49,6 @@ export const GALLERY_ITEMS: Project[] = [
     "title": "Astrophotography 04",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797456927107-dy5czmzc.jpg",
     "imageAlt": "Astrophotography fine art photograph 04",
-    "category": "Astrophotography",
-    "href": "#contact-arch-window"
-  },
-  {
-    "title": "Astrophotography 05",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457311272-4uzd2sxg.jpg",
-    "imageAlt": "Astrophotography fine art photograph 05",
     "category": "Astrophotography",
     "href": "#contact-arch-window"
   },
@@ -175,13 +182,6 @@ export const GALLERY_ITEMS: Project[] = [
     "title": "Astrophotography 24",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457381911-i8y6q5vh.jpg",
     "imageAlt": "Astrophotography fine art photograph 24",
-    "category": "Astrophotography",
-    "href": "#contact-arch-window"
-  },
-  {
-    "title": "Astrophotography 25",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797457394329-gvzcqa46.jpg",
-    "imageAlt": "Astrophotography fine art photograph 25",
     "category": "Astrophotography",
     "href": "#contact-arch-window"
   },
@@ -1978,6 +1978,13 @@ export const GALLERY_ITEMS: Project[] = [
     "href": "#contact-arch-window"
   },
   {
+    "title": "People 05",
+    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458571917-jgkty2hr.jpg",
+    "imageAlt": "People fine art photograph 05",
+    "category": "People",
+    "href": "#contact-arch-window"
+  },
+  {
     "title": "People 02",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458128350-nz07rsxp.jpg",
     "imageAlt": "People fine art photograph 02",
@@ -1995,13 +2002,6 @@ export const GALLERY_ITEMS: Project[] = [
     "title": "People 04",
     "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458268639-lt2swz78.jpg",
     "imageAlt": "People fine art photograph 04",
-    "category": "People",
-    "href": "#contact-arch-window"
-  },
-  {
-    "title": "People 05",
-    "imageSrc": "https://storage.googleapis.com/webild/users/user_3NYkl07BzgtbUl2D5iTPdsLFqJU/uploaded-1797458571917-jgkty2hr.jpg",
-    "imageAlt": "People fine art photograph 05",
     "category": "People",
     "href": "#contact-arch-window"
   },
