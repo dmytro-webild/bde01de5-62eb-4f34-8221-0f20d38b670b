@@ -259,7 +259,7 @@ export default function AboutPage() {
                 Archival Fine Art
               </h3>
               <p className="text-sm font-sans text-muted-foreground leading-relaxed">
-                Every print is individually inspected, printed on 100% cotton rag archival paper using pigment inks, and personally hand-signed by Jack Davis with an embossed certificate of authenticity.
+                Every print is personally hand-signed by Jack Davis with a certificate of authenticity. You can select from different paper types, border sizes, dimensions, and optional framing. Contact me to book a call where I can briefly discuss bringing your vision to life.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-border font-mono text-xs text-accent">
@@ -296,7 +296,7 @@ export default function AboutPage() {
             Ready to Collaborate or Commission?
           </h2>
           <p className="text-base font-sans text-muted-foreground mb-8">
-            Whether booking a shoot or commissioning a custom photograph to capture a special person, place, or idea in a hand-signed fine art print, get in touch.
+            Whether booking a shoot, commissioning a custom photograph, or selecting paper types, border sizes, dimensions, and optional framing for fine art prints, contact me to book a call where I can briefly discuss bringing your vision to life.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a

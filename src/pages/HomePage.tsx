@@ -58,13 +58,13 @@ export default function HomePage() {
                   <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
                     Inquire for pricing and shipping
                   </a>
-                  . Please include the photograph, preferred size and delivery destination. Every piece is personally hand-signed by Jack Davis and delivered with a personal quote.
+                  . Please include the photograph, preferred size, and delivery destination. Every piece is personally hand-signed by Jack Davis. You can select from different paper types, border sizes, dimensions, and optional framing. Contact me to book a call where I can briefly discuss bringing your vision to life.
                 </>
               )
             },
             {
-              title: "Can I order custom sizes or framing?",
-              description: "Yes, I offer custom print sizing, border finishes, and archival framing options for all nature and night sky prints."
+              title: "What printing & framing options are available?",
+              description: "Every fine art print is fully customizable. You can select from different paper types (museum cotton rag, smooth matte, or textured archival paper), custom border sizes, exact dimensions, and optional archival framing. Contact me to book a call where I can briefly discuss bringing your vision to life."
             },
             {
               title: "Are your gallery prints limited edition?",
@@ -87,7 +87,7 @@ export default function HomePage() {
           title="Book a shoot or commission a custom photograph"
           description={
             <>
-              Ready to collaborate? Reach out to book a photo session, or commission a custom photograph to capture a special person, place, or idea and preserve it as a fine art print. You may also{" "}
+              Ready to collaborate? Reach out to book a photo session, or commission a custom photograph to capture a special person, place, or idea in a fine art print. You can select from different paper types, border sizes, dimensions, and optional framing—contact me to book a call where I can briefly discuss bringing your vision to life. You may also{" "}
               <a href="mailto:jackhdavis@gmail.com" className="underline hover:text-accent transition-colors">
                 inquire for pricing and shipping
               </a>.

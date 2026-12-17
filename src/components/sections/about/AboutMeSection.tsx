@@ -209,8 +209,10 @@ export default function AboutMeSection({
                   <Award className="size-5" />
                 </div>
                 <div>
-                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Archival Fine Art Prints</h4>
-                  <p className="text-xs text-muted-foreground font-sans mt-1">Museum-grade cotton rag papers, each piece personally hand-signed by Jack Davis.</p>
+                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">Archival Fine Art Printing</h4>
+                  <p className="text-xs text-muted-foreground font-sans mt-1">
+                    Museum-grade archival prints, each personally hand-signed. You can select from different paper types, border sizes, dimensions, and optional framing. Contact me to book a call where I can briefly discuss bringing your vision to life.
+                  </p>
                 </div>
               </div>
 
