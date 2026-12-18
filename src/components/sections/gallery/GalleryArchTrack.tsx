@@ -557,7 +557,7 @@ const Lightbox3DModal = ({
                   <div className="mt-4 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-3.5 py-1 text-white backdrop-blur-md">
                     <Sparkles className="h-3.5 w-3.5 text-accent" />
                     <span className="font-mono text-[11px] font-medium tracking-wide">
-                      AI Edit in {wallScene.name} • {printSize.label}
+                      {wallScene.name} • {printSize.label}
                     </span>
                   </div>
                 </div>
