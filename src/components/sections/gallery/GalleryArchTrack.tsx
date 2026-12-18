@@ -113,31 +113,31 @@ const WALL_SCENES = [
 
 type WallSceneId = typeof WALL_SCENES[number]["id"];
 
-// AI Edit Presets for Wall Visualization
-const AI_WALL_EDITS = [
+// Edit Presets for Wall Visualization
+const WALL_LIGHTING_EDITS = [
   {
-    id: "ai-spotlight",
+    id: "spotlight",
     name: "✨ Gallery Spotlight",
     filterCss: "contrast(118%) brightness(106%) saturate(112%) drop-shadow(0 0 20px rgba(255,255,255,0.12))",
     ambientCss: "radial-gradient(circle 380px at 50% 30%, rgba(255, 248, 230, 0.28) 0%, rgba(10, 10, 15, 0.75) 80%)",
     description: "Track lighting brings out the canvas texture and archival matting."
   },
   {
-    id: "ai-sunset",
+    id: "sunset",
     name: "🌅 Sunset",
     filterCss: "sepia(22%) contrast(112%) brightness(106%) saturate(125%)",
     ambientCss: "linear-gradient(135deg, rgba(255, 180, 120, 0.25) 0%, rgba(30, 15, 40, 0.75) 100%)",
     description: "Warm golden hour sunlight cast across the interior room wall and framed print"
   },
   {
-    id: "ai-studio",
+    id: "studio",
     name: "🏢 Studio Daylight",
     filterCss: "contrast(106%) brightness(108%) saturate(102%)",
     ambientCss: "radial-gradient(circle 480px at 50% 40%, rgba(240, 245, 255, 0.22) 0%, rgba(15, 18, 25, 0.7) 85%)",
     description: "High-CRI balanced daylight rendering for true-to-life contrast"
   },
   {
-    id: "ai-nocturne",
+    id: "nocturne",
     name: "🌙 Midnight Glow",
     filterCss: "contrast(125%) brightness(94%) saturate(118%) hue-rotate(200deg)",
     ambientCss: "radial-gradient(circle 420px at 50% 40%, rgba(100, 140, 255, 0.18) 0%, rgba(5, 5, 12, 0.88) 80%)",
@@ -145,7 +145,7 @@ const AI_WALL_EDITS = [
   }
 ] as const;
 
-type AiWallEditId = typeof AI_WALL_EDITS[number]["id"];
+type WallLightingEditId = typeof WALL_LIGHTING_EDITS[number]["id"];
 
 // Frame Styles
 const FRAME_STYLES = [
@@ -353,7 +353,7 @@ const FlatGridCard = ({
   );
 };
 
-// Photo Playground & AI Wall Visualization Modal
+// Photo Playground & Wall Visualization Modal
 const Lightbox3DModal = ({
   item,
   initialTab = "wall",
@@ -374,15 +374,15 @@ const Lightbox3DModal = ({
   const dragStart = useRef({ x: 0, y: 0, rotX: 0, rotY: 0 });
   const [spotlightPos, setSpotlightPos] = useState({ x: 50, y: 50 });
 
-  // AI Wall Stager State
+  // Wall Stager State
   const [selectedScene, setSelectedScene] = useState<WallSceneId>("museum");
-  const [selectedAiEdit, setSelectedAiEdit] = useState<AiWallEditId>("ai-spotlight");
+  const [selectedLightingEdit, setSelectedLightingEdit] = useState<WallLightingEditId>("spotlight");
   const [selectedFrame, setSelectedFrame] = useState<FrameStyleId>("ebony");
   const [selectedSize, setSelectedSize] = useState<PrintSizeId>("36x48");
 
   const currentFilter = PHOTO_FILTERS.find((f) => f.id === activeFilter) ?? PHOTO_FILTERS[0];
   const wallScene = WALL_SCENES.find((s) => s.id === selectedScene) ?? WALL_SCENES[0];
-  const aiEdit = AI_WALL_EDITS.find((e) => e.id === selectedAiEdit) ?? AI_WALL_EDITS[0];
+  const lightingEdit = WALL_LIGHTING_EDITS.find((e) => e.id === selectedLightingEdit) ?? WALL_LIGHTING_EDITS[0];
   const frameStyle = FRAME_STYLES.find((f) => f.id === selectedFrame) ?? FRAME_STYLES[0];
   const printSize = PRINT_SIZES.find((s) => s.id === selectedSize) ?? PRINT_SIZES[1];
 
@@ -520,7 +520,7 @@ const Lightbox3DModal = ({
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 transition-all duration-500"
-                    style={{ background: aiEdit.ambientCss }}
+                    style={{ background: lightingEdit.ambientCss }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60" />
                 </div>
@@ -544,7 +544,7 @@ const Lightbox3DModal = ({
                           src={getImageVariant(item.imageSrc, 2000, "webp", 90)}
                           alt={item.imageAlt ?? item.title}
                           className="w-full object-contain transition-all duration-500 max-h-[48vh]"
-                          style={{ filter: aiEdit.filterCss }}
+                          style={{ filter: lightingEdit.filterCss }}
                         />
                         <div
                           aria-hidden="true"
@@ -612,16 +612,16 @@ const Lightbox3DModal = ({
 
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                      <Sparkles className="h-3.5 w-3.5" />2. Interior Lighting
+                      <Sparkles className="h-3.5 w-3.5" /> 2. Interior Lighting
                     </h4>
                     <div className="grid grid-cols-1 gap-2">
-                      {AI_WALL_EDITS.map((edit) => {
-                        const isSelected = selectedAiEdit === edit.id;
+                      {WALL_LIGHTING_EDITS.map((edit) => {
+                        const isSelected = selectedLightingEdit === edit.id;
                         return (
                           <button
                             key={edit.id}
                             type="button"
-                            onClick={() => setSelectedAiEdit(edit.id)}
+                            onClick={() => setSelectedLightingEdit(edit.id)}
                             className={cn(
                               "flex flex-col items-start rounded-xl border p-2.5 text-left transition-all",
                               isSelected
