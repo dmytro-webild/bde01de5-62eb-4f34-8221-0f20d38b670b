@@ -117,28 +117,28 @@ type WallSceneId = typeof WALL_SCENES[number]["id"];
 const AI_WALL_EDITS = [
   {
     id: "ai-spotlight",
-    name: "✨ AI Gallery Spotlight",
+    name: "✨ Gallery Spotlight",
     filterCss: "contrast(118%) brightness(106%) saturate(112%) drop-shadow(0 0 20px rgba(255,255,255,0.12))",
     ambientCss: "radial-gradient(circle 380px at 50% 30%, rgba(255, 248, 230, 0.28) 0%, rgba(10, 10, 15, 0.75) 80%)",
-    description: "AI-enhanced museum track lighting focusing on canvas texture & archival matting"
+    description: "Track lighting brings out the canvas texture and archival matting."
   },
   {
     id: "ai-sunset",
-    name: "🌅 AI Sunset Ambient",
+    name: "🌅 Sunset",
     filterCss: "sepia(22%) contrast(112%) brightness(106%) saturate(125%)",
     ambientCss: "linear-gradient(135deg, rgba(255, 180, 120, 0.25) 0%, rgba(30, 15, 40, 0.75) 100%)",
     description: "Warm golden hour sunlight cast across the interior room wall and framed print"
   },
   {
     id: "ai-studio",
-    name: "🏢 AI Studio Daylight",
+    name: "🏢 Studio Daylight",
     filterCss: "contrast(106%) brightness(108%) saturate(102%)",
     ambientCss: "radial-gradient(circle 480px at 50% 40%, rgba(240, 245, 255, 0.22) 0%, rgba(15, 18, 25, 0.7) 85%)",
     description: "High-CRI balanced daylight rendering for true-to-life contrast"
   },
   {
     id: "ai-nocturne",
-    name: "🌙 AI Midnight Glow",
+    name: "🌙 Midnight Glow",
     filterCss: "contrast(125%) brightness(94%) saturate(118%) hue-rotate(200deg)",
     ambientCss: "radial-gradient(circle 420px at 50% 40%, rgba(100, 140, 255, 0.18) 0%, rgba(5, 5, 12, 0.88) 80%)",
     description: "Nocturnal interior ambient lighting accentuating cosmic deep space tones"
@@ -612,7 +612,7 @@ const Lightbox3DModal = ({
 
                   <div>
                     <h4 className="mb-2.5 flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                      <Sparkles className="h-3.5 w-3.5" /> 2. AI Interior Lighting Edit
+                      <Sparkles className="h-3.5 w-3.5" />2. Interior Lighting
                     </h4>
                     <div className="grid grid-cols-1 gap-2">
                       {AI_WALL_EDITS.map((edit) => {
