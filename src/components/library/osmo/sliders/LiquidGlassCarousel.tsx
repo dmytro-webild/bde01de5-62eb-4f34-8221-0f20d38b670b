@@ -111,30 +111,24 @@ const fragmentShader = `
       vec2 sUV = baseUV + dispDir * (t - 0.5);
       vec3 s = scene(sUV);
       vec3 w = vec3(
-        exp(-pow((t - 0.00) / 0.38, 2.0)),
-        exp(-pow((t - 0.50) / 0.38, 2.0)),
-        exp(-pow((t - 1.00) / 0.38, 2.0))
+        exp(-pow(abs((t - 0.00) / 0.38), 2.0)),
+        exp(-pow(abs((t - 0.50) / 0.38), 2.0)),
+        exp(-pow(abs((t - 1.00) / 0.38), 2.0))
       );
       col += s * w;
       caW += w;
     }
     col /= max(caW, vec3(0.001));
-    col *= mix(0.91, 1.0, smoothstep(0.0, 0.38, shapeND));
-    float r2 = shapeND * shapeND * 0.25;
-    float gs = max(uNovaSize * uGlow * 0.003, 0.004);
-    float nova = exp(-r2 / gs) + exp(-r2 / (gs * 7.0)) * 0.18;
-    nova *= uWhiteGlow * (uGlow / 17.0) * 1.15;
-    col += vec3(nova);
     float dC = shapeND * 0.5;
     float tR = clamp(uRingRadius, 0.1, 0.49);
     float rW = max(uRingWidth, 0.003);
-    float ring = exp(-pow((dC - tR) / rW, 2.0));
+    float ring = exp(-pow(abs((dC - tR) / rW), 2.0));
     ring *= uBlueRing * (uGlow / 17.0) * 1.8;
     if (uShimmer > 0.5) ring *= sin(angle * uShimmerFreq + uTime * uShimmerSpeed) * uShimmerDepth + (1.0 - uShimmerDepth);
-    float ringAura = exp(-pow((dC - tR) / (rW * 6.0), 2.0)) * 0.28 * uBlueRing * (uGlow / 17.0);
-    col += uBlueColor * (ring + ringAura);
-    col += vec3(exp(-pow((dC - uRimLinePos) / max(uRimLineWidth, 0.0001), 2.0)) * uRimLine);
-    outA = smoothstep(1.0, 0.93, maskND);
+    float ringAura = exp(-pow(abs((dC - tR) / (rW * 6.0)), 2.0)) * 0.28 * uBlueRing * (uGlow / 17.0);
+    col += uBlueColor * (ring + ringAura) * smoothstep(0.84, 0.96, shapeND);
+    col += vec3(exp(-pow(abs((dC - uRimLinePos) / max(uRimLineWidth, 0.0001)), 2.0)) * uRimLine);
+    outA = 1.0 - smoothstep(0.93, 1.0, maskND);
     return col;
   }
   void main(){
@@ -151,6 +145,7 @@ const fragmentShader = `
       outc *= clamp(vig, 0.0, 1.0);
     }
     gl_FragColor = vec4(outc, 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -451,7 +446,9 @@ export const LiquidGlassCarousel = ({
       const bufferW = () => Math.max(1, Math.round(W * dpr));
       const bufferH = () => Math.max(1, Math.round(H * dpr));
       const wideW = () => bufferW() + 2 * Math.ceil(bufferW() * sideRoom);
-      const rt = new THREE.WebGLRenderTarget(wideW(), bufferH());
+      const rt = new THREE.WebGLRenderTarget(wideW(), bufferH(), {
+        type: renderer.extensions.has("EXT_color_buffer_float") ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      });
       const widenCamera = () => {
         const reach = (W / 2) * (wideW() / bufferW());
         camera.left = -reach;
